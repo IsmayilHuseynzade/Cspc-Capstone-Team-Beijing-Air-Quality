@@ -1,6 +1,6 @@
 import numpy as np
 import pandas as pd
-from scipy import stats
+from scipy import optimize, stats
 import config as cfg
 
 UGM3_PER_PPB={"O3": 48.0/24.45, "NO2": 46.01/24.45} # ug/m3 per ppb at 25 C, 1013.25 hPa
@@ -53,6 +53,44 @@ def normality_test(x): # run Shapiro-Wilk test on finite sample values and retur
     w, p=stats.shapiro(x)
     return {"n": x.size, "W": float(w), "p_value": float(p)}
 
+def seasonal_model(t, c0, b, amp, phi): # evaluate linear trend plus annual sinusoid with period config.PERIOD_DAYS
+    return c0+b*t+amp*np.sin(2.0*np.pi*t/cfg.PERIOD_DAYS+phi)
+
+def initial_guess(t, y): # solve linearized sin/cos regression via lstsq to seed nonlinear curve_fit
+    w=2.0*np.pi/cfg.PERIOD_DAYS
+    (c0, b, a, c), *_=np.linalg.lstsq(np.column_stack([np.ones_like(t), t, np.sin(w*t), np.cos(w*t)]), y, rcond=None)
+    return [c0, b, float(np.hypot(a, c)), float(np.arctan2(c, a))]
+
+def fit_seasonal(t, y): # fit seasonal_model via curve_fit, normalize A>0 and phase in [-pi,pi), compute peak date
+    t, y=np.asarray(t, dtype=float), np.asarray(y, dtype=float)
+    ok=np.isfinite(t)&np.isfinite(y)
+    t, y=t[ok], y[ok]
+    popt, pcov=optimize.curve_fit(seasonal_model, t, y, p0=initial_guess(t, y), maxfev=20000)
+    perr=np.sqrt(np.diag(pcov))
+    c0, b, amp, phi=popt
+    if amp<0:
+        amp, phi=-amp, phi+np.pi
+    phi=(phi+np.pi)%(2.0*np.pi)-np.pi
+    ss_res=float(np.sum((y-seasonal_model(t, c0, b, amp, phi))**2))
+    ss_tot=float(np.sum((y-y.mean())**2))
+    peak_offset=((np.pi/2.0-phi)/(2.0*np.pi)*cfg.PERIOD_DAYS)%cfg.PERIOD_DAYS
+    peak_date=pd.Timestamp(cfg.T0)+pd.Timedelta(days=float(peak_offset))
+    return {
+        "n": t.size, "c0": c0, "c0_err": perr[0],
+        "trend_per_year": b*cfg.PERIOD_DAYS, "trend_per_year_err": perr[1]*cfg.PERIOD_DAYS,
+        "amplitude": amp, "amplitude_err": perr[2], "phase": phi, "phase_err": perr[3],
+        "peak_doy": int(peak_date.dayofyear), "peak_doy_err": perr[3]*cfg.PERIOD_DAYS/(2.0*np.pi),
+        "peak_date": peak_date.strftime("%d %b"), "r2": 1.0-ss_res/ss_tot, "rmse": float(np.sqrt(ss_res/t.size)),
+    }
+
+def monthly_means(daily, cols): # compute calendar-month averages timestamped at mid-month (day 15)
+    out=daily.groupby(daily["date"].dt.to_period("M"))[cols].mean().reset_index()
+    out["date"]=out["date"].dt.to_timestamp()+pd.Timedelta(days=14)
+    return out
+
+def days_since_t0(dates): # convert date series to float days elapsed since config.T0
+    return ((pd.to_datetime(dates)-pd.Timestamp(cfg.T0))/pd.Timedelta(days=1)).to_numpy(dtype=float)
+
 def run_normality(gd): # apply Shapiro-Wilk to raw and log-transformed urban/suburban PM2.5 and O3
     rows=[]
     for g in cfg.GROUPS:
@@ -71,3 +109,18 @@ def run_comparisons(gd): # run urban vs suburban tests across ALL days and each 
         for s, sub in [("ALL", wide)]+[(k, wide[wide["season"]==k]) for k in cfg.SEASON_ORDER]:
             rows.append({"variable": v, "season": s, **compare_groups(sub["urban"], sub["suburban"], alt)})
     return pd.DataFrame(rows)
+
+def run_seasonal_fits(gd): # fit daily and monthly group sinusoids; return (params_df, daily_curves_df)
+    params, curves=[], []
+    for g in cfg.GROUPS:
+        sub=gd[gd["group"]==g]
+        t_d=days_since_t0(sub["date"])
+        mon=monthly_means(sub, FIT_VARS)
+        t_m=days_since_t0(mon["date"])
+        for v in FIT_VARS:
+            r=fit_seasonal(t_d, sub[v].to_numpy())
+            params.append({"level": "group", "group": g, "variable": v, **r})
+            fit=seasonal_model(t_d, r["c0"], r["trend_per_year"]/cfg.PERIOD_DAYS, r["amplitude"], r["phase"])
+            curves.append(pd.DataFrame({"date": sub["date"].to_numpy(), "group": g, "variable": v, "observed": sub[v].to_numpy(), "fitted": fit}))
+            params.append({"level": "group_monthly", "group": g, "variable": v, **fit_seasonal(t_m, mon[v].to_numpy())})
+    return pd.DataFrame(params), pd.concat(curves, ignore_index=True)
