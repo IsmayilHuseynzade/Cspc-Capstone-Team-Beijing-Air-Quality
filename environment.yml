@@ -1,0 +1,15 @@
+# Pinned conda environment for reproducing the Beijing air-quality study.
+# Create: conda env create -f environment.yml && conda activate cspc-beijing-aq
+name: cspc-beijing-aq
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - python=3.11.9
+  - numpy=1.26.4
+  - scipy=1.13.1
+  - pandas=2.2.2
+  - matplotlib=3.8.4
+  - pytest=8.2.2
+  - snakemake-minimal=8.16.0
