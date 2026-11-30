@@ -1,0 +1,12 @@
+quantity,value
+n_files,12
+n_stations,12
+n_rows_total,420768
+n_rows_per_station_min,35064
+n_rows_per_station_max,35064
+start,2013-03-01T00:00:00
+end,2017-02-28T23:00:00
+n_rows_with_any_na,38600
+pct_numeric_cells_na,1.560026168599064
+n_nonphysical_flagged,0
+n_meteo_values_interpolated,1546
