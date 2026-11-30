@@ -1,0 +1,295 @@
+% ============================================================================
+%  Computer Science for Physics and Chemistry -- GROUP RESEARCH PAPER
+%  Spatiotemporal Contrasts and Meteorological Coupling of PM2.5 and O3
+%  Across Urban and Suburban Monitoring Sites in Beijing (2013--2017)
+% ============================================================================
+
+\documentclass[sigconf,nonacm]{acmart}
+
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+
+% Allow compilation from either the repository root or the paper/ subdirectory
+\graphicspath{{results/figures/}{../results/figures/}{results/}{../results/}}
+\makeatletter
+\def\input@path{{results/tables/}{../results/tables/}{results/}{../results/}}
+\makeatother
+
+\begin{document}
+
+% ---------------------------------------------------------------------------
+%  TITLE AND AUTHORS
+% ---------------------------------------------------------------------------
+\title{Opposite Urban--Suburban Gradients, Anti-Phased Seasonal Cycles, and Meteorological Coupling of PM$_{2.5}$ and O$_3$ Across Twelve Beijing Monitoring Stations (2013--2017)}
+
+\author{Ismayil Huseynzade, Yusif Mammadzada, Abdul Nasirov, Omar Najafov, Rafig Hasanli, Tamerlan Mirzazada}
+\affiliation{\institution{French-Azerbaijani University (UFAZ)}\country{Azerbaijan}}
+\email{{ismayil.huseynzade, yusif.mammadzada, abdul.nasirov, omar.najafov, rafig.hasanli, tamerlan.mirzazada}@ufaz.az}
+
+\begin{abstract}
+Fine particulate matter (PM$_{2.5}$) and surface ozone (O$_3$) are the two dominant air pollutants in megacities, yet their spatial gradients between dense city cores and surrounding suburbs often point in opposite directions. We examine how daily PM$_{2.5}$, O$_3$, and nitrogen dioxide (NO$_2$) differ in distribution, seasonal periodicity, and meteorological sensitivity between eight urban core stations and four suburban background stations in the Beijing Multi-Site Air-Quality dataset (420,768 hourly records, March 2013 to February 2017). Using Shapiro--Wilk tests, Mann--Whitney U and paired Wilcoxon tests, moving-block bootstrap confidence intervals, non-linear sinusoidal curve fitting, and Spearman correlations, we find a persistent urban PM$_{2.5}$ excess of $+12.4\;\mu\text{g}\,\text{m}^{-3}$ ($+17.4\%$) alongside an urban O$_3$ deficit of $-5.2\;\mu\text{g}\,\text{m}^{-3}$ ($-8.5\%$) caused by nitric oxide titration where urban NO$_2$ is $+20.5\;\mu\text{g}\,\text{m}^{-3}$ ($+55.7\%$) higher. Sinusoidal fits show opposite seasonal phases and a $-3.4\;\mu\text{g}\,\text{m}^{-3}\,\text{yr}^{-1}$ urban PM$_{2.5}$ decline accompanied by a $+3.5\;\mu\text{g}\,\text{m}^{-3}\,\text{yr}^{-1}$ O$_3$ rise, requiring joint particulate and photochemical abatement.
+\end{abstract}
+
+\maketitle
+
+% ---------------------------------------------------------------------------
+\section{Introduction}
+Rapid urbanisation across the North China Plain has made Beijing a key natural laboratory for studying coupled particulate and photochemical air pollution~\cite{zhang2017,zheng2018}. Fine particulate matter ($\text{PM}_{2.5}$) and tropospheric ozone ($\text{O}_3$) pose severe health risks but originate from distinct pathways: $\text{PM}_{2.5}$ accumulates via primary emissions and secondary aerosol formation in stagnant boundary layers, whereas $\text{O}_3$ forms photochemically from volatile organic compounds (VOCs) and nitrogen oxides ($\text{NO}_x = \text{NO} + \text{NO}_2$) under solar ultraviolet radiation~\cite{seinfeld2016}. Near high-traffic urban roads, freshly emitted nitric oxide ($\text{NO}$) titrates ozone via $\text{NO} + \text{O}_3 \rightarrow \text{NO}_2 + \text{O}_2$, producing an ``urban ozone decrement'' even during strong regional oxidant production~\cite{clapp2001}.
+
+In this work, we analyse the four-year record from all 12 national monitoring stations in the Beijing Multi-Site Air-Quality dataset~\cite{dataset} to address one coherent research question: \emph{How do $\text{PM}_{2.5}$ and $\text{O}_3$ differ between Beijing's urban core and suburban/background districts across seasons, how do their seasonal cycles compare in amplitude, phase, and multi-year trend, and how strongly is each pollutant coupled to local meteorology?} We test four hypotheses:
+\begin{enumerate}
+  \item \textbf{H1 (Urban $\text{PM}_{2.5}$ excess):} Daily $\text{PM}_{2.5}$ is systematically higher at the eight urban core sites than at the four suburban/background sites, peaking in winter.
+  \item \textbf{H2 (Urban $\text{O}_3$ deficit and $\text{O}_x$ conservation):} Daily $\text{O}_3$ is lower at urban sites due to $\text{NO}$ titration alongside elevated $\text{NO}_2$, while total oxidant ($\text{O}_x = \text{O}_3 + \text{NO}_2$) remains higher in the city.
+  \item \textbf{H3 (Anti-phased seasonal cycles and opposing trends):} Sinusoidal models reveal a six-month phase offset between winter $\text{PM}_{2.5}$ and summer $\text{O}_3$ maxima, alongside a downward $\text{PM}_{2.5}$ trend over 2013--2017.
+  \item \textbf{H4 (Meteorological coupling):} Winter $\text{PM}_{2.5}$ correlates negatively with wind speed and positively with dew point, whereas $\text{O}_3$ correlates positively with temperature.
+\end{enumerate}
+Section~\ref{sec:data} describes the dataset and preprocessing; Section~\ref{sec:related} reviews related work; Section~\ref{sec:methods} details our computational methods; Section~\ref{sec:results} presents the empirical findings; Section~\ref{sec:discussion} discusses physical mechanisms and limitations; and Sections~\ref{sec:conclusion}--\ref{sec:ai} provide our conclusions, reproducibility instructions, and AI disclosure.
+
+% ---------------------------------------------------------------------------
+\section{Data}
+\label{sec:data}
+We use the \emph{Beijing Multi-Site Air-Quality Data Set} (PRSA) from the UCI Machine Learning Repository~\cite{dataset,zhang2017} at \url{https://archive.ics.uci.edu/dataset/501/beijing+multi+site+air+quality+data} (also linked in \texttt{README.md}). It comprises 12 CSV files from state-controlled air-quality stations paired with China Meteorological Administration records. Each file covers four years of hourly observations from 1~March 2013 00:00 to 28~February 2017 23:00 ($35{,}064$ rows per station), totalling $12 \times 35{,}064 = 420{,}768$ hourly rows. Following the Beijing monitoring network classification~\cite{zhang2017}, we group the 12 stations into:
+\begin{itemize}
+  \item \textbf{Urban core ($n = 8$):} \emph{Aotizhongxin}, \emph{Dongsi}, \emph{Guanyuan}, \emph{Gucheng}, \emph{Nongzhanguan}, \emph{Tiantan}, \emph{Wanliu}, and \emph{Wanshouxigong} (280,512 hourly rows).
+  \item \textbf{Suburban/background ($n = 4$):} \emph{Changping}, \emph{Dingling} (official northern background control site), \emph{Huairou}, and \emph{Shunyi} (140,256 hourly rows).
+\end{itemize}
+
+Each record has 18 columns: index (\texttt{No}), timestamp (\texttt{year}, \texttt{month}, \texttt{day}, \texttt{hour}), six pollutants in $\mu\text{g}\,\text{m}^{-3}$ (\texttt{PM2.5}, \texttt{PM10}, \texttt{SO2}, \texttt{NO2}, \texttt{CO}, \texttt{O3}), five meteorological variables---temperature (\texttt{TEMP}, $^\circ\text{C}$), pressure (\texttt{PRES}, $\text{hPa}$), dew point (\texttt{DEWP}, $^\circ\text{C}$), hourly rainfall (\texttt{RAIN}, $\text{mm}$), and wind speed (\texttt{WSPM}, $\text{m}\,\text{s}^{-1}$)---wind direction (\texttt{wd}), and \texttt{station}. Missing values are denoted by \texttt{NA}: 38,600 rows ($9.17\%$) have at least one \texttt{NA} ($1.56\%$ of numeric cells). Meteorological missingness is $0.08\%$--$0.10\%$, while pollutant missingness is $1.53\%$ (\texttt{PM10}), $2.08\%$ (\texttt{PM2.5}, 8,739 values; $1.09\%$ at Wanliu to $2.72\%$ at Huairou), $2.88\%$ (\texttt{NO2}, 12,116 values), $3.16\%$ (\texttt{O3}, 13,277 values; $6.01\%$ at Wanliu), and $4.92\%$ (\texttt{CO}).
+
+Our cleaning script (\texttt{src/clean\_data.py}) applies four rules: (1)~\texttt{NA} tokens become \texttt{NaN} and non-physical negative pollutant, \texttt{RAIN}, or \texttt{WSPM} values are screened ($0$ found); (2)~pollutants are never imputed, while interior meteorological gaps $\le 3\;\text{h}$ are linearly interpolated in time (1,546 values filled); (3)~to avoid diurnal autocorrelation inflating test significance, hourly data are aggregated to calendar-day station means ($\text{RAIN}$ summed to $\text{mm}\,\text{d}^{-1}$) when $\ge 18/24$ hours are valid, and daily group means ($1{,}461\;\text{days}$) require $\ge 50\%$ of stations in the group; and (4)~to separate $\text{NO}$ titration from photochemical oxidant production~\cite{clapp2001}, daily $\text{O}_3$ and $\text{NO}_2$ are converted to ppb at $25\,^\circ\text{C}$, $1013.25\;\text{hPa}$ ($1\;\text{ppb} = M / 24.45\;\mu\text{g}\,\text{m}^{-3}$, $M_{\text{O}_3} = 48.00$, $M_{\text{NO}_2} = 46.01\;\text{g}\,\text{mol}^{-1}$) to form total oxidant $\text{O}_x = [\text{O}_3]_{\text{ppb}} + [\text{NO}_2]_{\text{ppb}}$.
+
+% ---------------------------------------------------------------------------
+\section{Related Work}
+\label{sec:related}
+Zhang et al.~\cite{zhang2017} introduced the 12-station PRSA dataset to show how meteorological variability confounds air-quality assessments in Beijing. Subsequent analyses confirmed that China's 2013 \emph{Clean Air Action Plan} substantially reduced regional $\text{SO}_2$, primary $\text{PM}_{2.5}$, and $\text{NO}_x$ emissions between 2013 and 2017~\cite{zheng2018}, yet winter haze episodes remained governed by weak southerly winds, shallow inversions, and high humidity that promote heterogeneous sulfate and nitrate formation~\cite{seinfeld2016,zheng2018}. Meanwhile, surface $\text{O}_3$ increased across eastern China during 2013--2017~\cite{li2019}: in $\text{NO}_x$-saturated urban cores, $\text{NO}_x$ reductions weaken $\text{NO}$ titration~\cite{clapp2001}, while lower $\text{PM}_{2.5}$ reduces hydroperoxy ($\text{HO}_2$) radical uptake on aerosol surfaces, accelerating daytime $\text{O}_3$ production~\cite{li2019}. We extend these insights by combining non-parametric testing, block-bootstrap resampling, non-linear sinusoidal fitting, and rank correlations in a fully automated pipeline across all 12 PRSA stations.
+
+% ---------------------------------------------------------------------------
+\section{Methods}
+\label{sec:methods}
+All analyses use Python~3.11.9, NumPy~1.26.4~\cite{numpy}, SciPy~1.13.1~\cite{scipy}, pandas~2.2.2, and Matplotlib~3.8.4, with exact versions pinned in \texttt{environment.yml} and automated via Snakemake~8.16.0~\cite{snakemake}.
+
+\paragraph{Normality and Hypothesis Testing.}
+In \texttt{src/analyze\_data.py}, we test daily group-mean $\text{PM}_{2.5}$ and $\text{O}_3$ (raw and natural-log transformed) for normality using \texttt{scipy.stats.shapiro} ($W$, $p$) and \texttt{scipy.stats.probplot} with \texttt{dist="norm"} (Q--Q correlation $r_{\text{QQ}}$). To compare urban and suburban distributions across the full record (\texttt{ALL}) and by season (\texttt{DJF}, \texttt{MAM}, \texttt{JJA}, \texttt{SON}), we apply three tests in \texttt{scipy.stats}: (i)~\texttt{mannwhitneyu}, (ii)~Welch's $t$-test (\texttt{ttest\_ind} with \texttt{equal\_var=False}) on log-transformed values $\ln C$, and (iii)~the paired signed-rank test (\texttt{wilcoxon}) on daily differences $\Delta_t = C_{\text{urban}}(t) - C_{\text{suburban}}(t)$ with directional alternatives from H1--H2 (\texttt{"greater"} for $\text{PM}_{2.5}$ and $\text{NO}_2$, \texttt{"less"} for $\text{O}_3$, \texttt{"two-sided"} for $\text{O}_x$). To account for synoptic autocorrelation in $\Delta_t$, we compute $95\%$ confidence intervals via a vectorised moving-block bootstrap ($B = 5{,}000$ resamples of $L = 7$-day contiguous blocks, seeded via \texttt{numpy.random.\allowbreak default\_rng} with seed \texttt{20130301}).
+
+\paragraph{Seasonal Curve Fitting and Correlations.}
+We model the seasonal cycle and linear trend of $\text{PM}_{2.5}$ and $\text{O}_3$ as
+\begin{equation}
+  C(t) = c_0 + b\,t + A \sin\!\left(\frac{2\pi t}{P} + \phi\right),
+  \label{eq:seasonal}
+\end{equation}
+where $t$ is days since $1\;\text{March 2013}$ and $P = 365.25\;\text{d}$. An initial guess from linear least squares (\texttt{numpy.linalg.lstsq}) is passed to \texttt{scipy.optimize.curve\_fit}, yielding best-fit parameters $(c_0, b, A, \phi)$ and $\pm 1\sigma$ uncertainties $\sigma_i = \sqrt{\Sigma_{ii}}$ from the covariance matrix, plus the annual peak date ($2\pi t_{\text{peak}}/P + \phi = \pi/2$). Fits are performed on both daily ($R^2_{\text{d}}$) and monthly ($R^2_{\text{m}}$) group means. Finally, we compute \texttt{scipy.stats.pearsonr} and \texttt{scipy.stats.spearmanr} between daily $\text{PM}_{2.5}$, $\text{O}_3$, $\text{NO}_2$ and \texttt{TEMP}, \texttt{WSPM}, \texttt{DEWP}, \texttt{PRES}, \texttt{RAIN}, applying a Bonferroni threshold $\alpha_{\text{Bonf}} = 0.05 / 150 = 3.33 \times 10^{-4}$.
+
+% ---------------------------------------------------------------------------
+\section{Results}
+\label{sec:results}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig1_station_distributions}
+  \vspace{-0.6em}
+  \caption{Daily mean $\text{PM}_{2.5}$ (left) and $\text{O}_3$ (right) across the eight urban core stations (red) and four suburban/background stations (blue) over 2013--2017. Boxes show median and IQR, whiskers $1.5\times\text{IQR}$, and black diamonds the four-year mean.}
+  \label{fig:distributions}
+\end{figure*}
+
+\begin{table}[t]
+  \centering
+  \caption{Shapiro--Wilk statistic $W$ and $p$-value for raw and log-transformed daily group-mean $\text{PM}_{2.5}$ and $\text{O}_3$ ($n = 1{,}455$--$1{,}458\;\text{d}$).}
+  \label{tab:normality}
+  \vspace{-0.4em}
+  \input{tab_normality}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{fig3_qq_plots}
+  \vspace{-0.6em}
+  \caption{Normal Q--Q plots (\texttt{scipy.stats.probplot}) for daily $\text{PM}_{2.5}$ in the urban (top, red) and suburban (bottom, blue) groups before (left, raw) and after (right, log) transformation.}
+  \label{fig:qq}
+\end{figure}
+
+\subsection{Distributions and Normality Diagnostics}
+Figure~\ref{fig:distributions} compares daily $\text{PM}_{2.5}$ and $\text{O}_3$ across all 12 stations. Across all $412{,}029$ valid hourly $\text{PM}_{2.5}$ measurements, the overall mean is $79.8 \pm 80.8\;\mu\text{g}\,\text{m}^{-3}$ (median $55.0\;\mu\text{g}\,\text{m}^{-3}$, 5th--95th percentiles $6.0$--$242.0\;\mu\text{g}\,\text{m}^{-3}$). All eight urban stations have four-year mean $\text{PM}_{2.5}$ between $82.2$ (Tiantan) and $86.2\;\mu\text{g}\,\text{m}^{-3}$ (Dongsi), whereas the four suburban stations span $66.0$ (Dingling), $69.6$ (Huairou), $71.1$ (Changping), and $79.5\;\mu\text{g}\,\text{m}^{-3}$ (Shunyi). Conversely, $\text{O}_3$ is highest at the clean Dingling control site (mean $68.5$, median $61.0\;\mu\text{g}\,\text{m}^{-3}$) and lowest at traffic-heavy urban Wanliu (mean $48.9$, median $32.0\;\mu\text{g}\,\text{m}^{-3}$), which simultaneously has the highest mean $\text{NO}_2$ ($65.3$ vs.\ $27.6\;\mu\text{g}\,\text{m}^{-3}$ at Dingling).
+
+Table~\ref{tab:normality} and Figure~\ref{fig:qq} show that raw daily $\text{PM}_{2.5}$ is strongly right-skewed and non-normal in both urban ($W = 0.837$, $p = 3.6 \times 10^{-36}$, $r_{\text{QQ}} = 0.915$) and suburban ($W = 0.840$, $p = 6.2 \times 10^{-36}$, $r_{\text{QQ}} = 0.916$) groups due to winter haze spikes exceeding $400\;\mu\text{g}\,\text{m}^{-3}$. Log transformation nearly linearises the Q--Q plots ($W_{\log} = 0.989$, $r_{\text{QQ}} = 0.995$ urban; $W_{\log} = 0.988$, $r_{\text{QQ}} = 0.994$ suburban), though $p_{\log} < 10^{-8}$ at $n \approx 1{,}458$. Daily $\text{O}_3$ also departs from normality ($W_{\text{raw}} = 0.950$--$0.957$), motivating our primary reliance on non-parametric tests.
+
+\begin{table}[t]
+  \centering
+  \caption{Four-year urban vs.\ suburban daily comparison ($n = 1{,}454$--$1{,}457$ paired days): mean $\pm$ SD, mean difference $\Delta$ with $95\%$ block-bootstrap CI, and Mann--Whitney ($p_{\text{MWU}}$) and paired Wilcoxon ($p_{\text{Wil}}$) $p$-values.}
+  \label{tab:comparison}
+  \vspace{-0.4em}
+  \resizebox{\linewidth}{!}{\input{tab_group_comparison}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{fig4_seasonal_differences}
+  \vspace{-0.6em}
+  \caption{Mean daily urban minus suburban differences ($\Delta$) for $\text{PM}_{2.5}$, $\text{NO}_2$, and $\text{O}_3$ overall (\texttt{ALL}) and by season, with $95\%$ moving-block bootstrap confidence intervals.}
+  \label{fig:differences}
+\end{figure}
+
+\subsection{Urban vs.\ Suburban Hypothesis Tests}
+Table~\ref{tab:comparison} and Figure~\ref{fig:differences} report the urban--suburban tests:
+\begin{itemize}
+  \item \textbf{Urban $\text{PM}_{2.5}$ excess (H1):} Over $1{,}457$ paired days, urban $\text{PM}_{2.5}$ ($83.6 \pm 70.2\;\mu\text{g}\,\text{m}^{-3}$) exceeds suburban $\text{PM}_{2.5}$ ($71.2 \pm 61.5\;\mu\text{g}\,\text{m}^{-3}$) by $\Delta = +12.4\;\mu\text{g}\,\text{m}^{-3}$ ($95\%$ CI $[+10.9, +14.2]$, $+17.4\%$; $p_{\text{MWU}} = 2.7 \times 10^{-8}$, Welch log-$t = 5.63$ with $p = 9.7 \times 10^{-9}$, paired $p_{\text{Wil}} = 2.2 \times 10^{-137}$). The excess peaks in winter ($\text{DJF}$: $+17.5\;\mu\text{g}\,\text{m}^{-3}$, CI $[+13.1, +22.4]$, $+21.2\%$) and autumn ($\text{SON}$: $+15.1\;\mu\text{g}\,\text{m}^{-3}$, $+20.9\%$), and is smallest in spring ($\text{MAM}$: $+7.4\;\mu\text{g}\,\text{m}^{-3}$, $+10.3\%$).
+  \item \textbf{Urban $\text{O}_3$ deficit and $\text{O}_x$ excess (H2):} Four-year daily $\text{O}_3$ is lower in the city ($55.5 \pm 37.6\;\mu\text{g}\,\text{m}^{-3}$) than in the suburbs ($60.6 \pm 37.6\;\mu\text{g}\,\text{m}^{-3}$) by $\Delta = -5.2\;\mu\text{g}\,\text{m}^{-3}$ (CI $[-6.2, -4.1]$, $-8.5\%$, $p_{\text{MWU}} = 4.4 \times 10^{-5}$, $p_{\text{Wil}} = 8.3 \times 10^{-72}$), whereas urban $\text{NO}_2$ is higher by $+20.5\;\mu\text{g}\,\text{m}^{-3}$ (CI $[+19.6, +21.5]$, $+55.7\%$, $p_{\text{MWU}} = 4.9 \times 10^{-123}$). Consequently, total oxidant $\text{O}_x = \text{O}_3 + \text{NO}_2$ is higher in the urban core ($58.7 \pm 17.5$ vs.\ $50.5 \pm 16.8\;\text{ppb}$) by $+8.3\;\text{ppb}$ (CI $[+7.7, +8.9]$, $+16.4\%$, $p_{\text{Wil}} = 1.1 \times 10^{-221}$). Seasonally, the urban $\text{O}_3$ deficit is strong in winter ($-6.0\;\mu\text{g}\,\text{m}^{-3}$, $-17.9\%$), autumn ($-6.7\;\mu\text{g}\,\text{m}^{-3}$, $-17.1\%$), and spring ($-6.1\;\mu\text{g}\,\text{m}^{-3}$, $-8.1\%$), but shrinks to $-2.0\;\mu\text{g}\,\text{m}^{-3}$ in summer ($\text{JJA}$), where unpaired tests are non-significant ($p_{\text{MWU}} = 0.327$, Welch $p = 0.240$, CI $[-4.7, +0.8]$, paired $p_{\text{Wil}} = 6.2 \times 10^{-4}$).
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig2_seasonal_fit}
+  \vspace{-0.6em}
+  \caption{Daily group-mean series (thin lines), monthly means (circles), and non-linear sinusoidal fits from Eq.~(\ref{eq:seasonal}) (thick curves) for $\text{PM}_{2.5}$ (top, clipped at $300\;\mu\text{g}\,\text{m}^{-3}$) and $\text{O}_3$ (bottom) in the urban (red) and suburban (blue) groups (2013--2017).}
+  \label{fig:seasonal}
+\end{figure*}
+
+\begin{table}[t]
+  \centering
+  \caption{Sinusoidal fit parameters ($\pm 1\sigma$) from Eq.~(\ref{eq:seasonal}): amplitude $A$ ($\mu\text{g}\,\text{m}^{-3}$), peak date, linear trend $b$ ($\mu\text{g}\,\text{m}^{-3}\,\text{yr}^{-1}$), and daily ($R^2_{\text{d}}$) vs.\ monthly ($R^2_{\text{m}}$) variance explained.}
+  \label{tab:seasonal}
+  \vspace{-0.4em}
+  \resizebox{\linewidth}{!}{\input{tab_seasonal_fit}}
+\end{table}
+
+\subsection{Seasonal Sinusoidal Curve Fitting}
+Figure~\ref{fig:seasonal} and Table~\ref{tab:seasonal} show the \texttt{curve\_fit} results for Eq.~(\ref{eq:seasonal}):
+\begin{itemize}
+  \item \textbf{Anti-phased cycles (H3):} $\text{O}_3$ has a strong annual amplitude of $A = 42.1 \pm 0.9\;\mu\text{g}\,\text{m}^{-3}$ (urban) and $39.7 \pm 0.9\;\mu\text{g}\,\text{m}^{-3}$ (suburban), both peaking on \textbf{17~June $\pm$ 1~d}. By contrast, $\text{PM}_{2.5}$ peaks in mid-winter---\textbf{30~December $\pm$ 7~d} in the city ($A = 21.6 \pm 2.6\;\mu\text{g}\,\text{m}^{-3}$) and \textbf{11~January $\pm$ 8~d} in the suburbs ($A = 16.0 \pm 2.3\;\mu\text{g}\,\text{m}^{-3}$)---nearly six months out of phase with $\text{O}_3$.
+  \item \textbf{Explained variance:} The sinusoid captures $R^2_{\text{d}} = 0.61$ (urban) and $0.55$ (suburban) of daily $\text{O}_3$ variance, and $R^2_{\text{m}} = 0.93$ and $0.91$ of monthly variance. For $\text{PM}_{2.5}$, however, $R^2_{\text{d}}$ is only $0.05$ (urban, $\text{RMSE} = 68.8\;\mu\text{g}\,\text{m}^{-3}$) and $0.03$ (suburban, $\text{RMSE} = 60.4\;\mu\text{g}\,\text{m}^{-3}$), rising to $R^2_{\text{m}} = 0.34$ and $0.28$ on monthly means, because multi-day synoptic haze spikes dominate daily $\text{PM}_{2.5}$.
+  \item \textbf{Opposing multi-year trends:} From 2013 to 2017, $\text{PM}_{2.5}$ declined by $b = -3.4 \pm 1.6\;\mu\text{g}\,\text{m}^{-3}\,\text{yr}^{-1}$ (urban) and $-3.7 \pm 1.4\;\mu\text{g}\,\text{m}^{-3}\,\text{yr}^{-1}$ (suburban), whereas urban $\text{O}_3$ rose at $+3.5 \pm 0.5\;\mu\text{g}\,\text{m}^{-3}\,\text{yr}^{-1}$ compared with $+0.8 \pm 0.6\;\mu\text{g}\,\text{m}^{-3}\,\text{yr}^{-1}$ at suburban sites.
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig5_correlation_heatmap}
+  \vspace{-0.6em}
+  \caption{Spearman rank correlations ($\rho$) between daily pollutants ($\text{PM}_{2.5}$, $\text{O}_3$, $\text{NO}_2$) in the urban (U) and suburban (S) groups and meteorological drivers across all seasons (left), winter \texttt{DJF} (middle), and summer \texttt{JJA} (right). Asterisks ($^*$) mark $p < 3.33 \times 10^{-4}$ (Bonferroni-corrected across 150 tests).}
+  \label{fig:correlations}
+\end{figure*}
+
+\subsection{Meteorological Correlations}
+Figure~\ref{fig:correlations} shows Spearman correlations ($\rho$) across all seasons, winter (\texttt{DJF}), and summer (\texttt{JJA}), supporting H4:
+\begin{itemize}
+  \item \textbf{Winter stagnation controls $\text{PM}_{2.5}$ and $\text{NO}_2$:} Year-round, $\text{PM}_{2.5}$ correlates negatively with wind speed (\texttt{WSPM}: $\rho = -0.49$ urban, $-0.48$ suburban; $p < 10^{-80}$). In winter (\texttt{DJF}), this coupling sharpens to $\rho = -0.73$ (urban) and $-0.74$ (suburban) with \texttt{WSPM}, and $\rho = +0.76$ and $+0.75$ with dew point (\texttt{DEWP}), while winter $\text{NO}_2$ reaches $\rho = -0.86$ and $-0.82$ with \texttt{WSPM}. In summer (\texttt{JJA}), $\text{PM}_{2.5}$ remains coupled to humidity (\texttt{DEWP}: $\rho = +0.58$ urban, $+0.54$ suburban) while wind sensitivity weakens ($\rho = -0.18$).
+  \item \textbf{Temperature and ventilation drive $\text{O}_3$:} Year-round, $\text{O}_3$ correlates strongly with \texttt{TEMP} ($\rho = +0.74$ urban, $+0.71$ suburban; Pearson $r = +0.73, +0.70$), \texttt{DEWP} ($\rho = +0.53, +0.50$), and negatively with \texttt{PRES} ($\rho = -0.65, -0.63$). Within winter (\texttt{DJF}), $\text{O}_3$ is governed by wind ventilation (\texttt{WSPM}: $\rho = +0.84$ urban, $+0.82$ suburban) and negatively by \texttt{DEWP} ($\rho = -0.61, -0.60$). Within summer (\texttt{JJA}), $\text{O}_3$ increases with \texttt{TEMP} ($\rho = +0.47, +0.42$) and decreases with rainfall (\texttt{RAIN}: $\rho = -0.28, -0.25$).
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Discussion}
+\label{sec:discussion}
+\paragraph{Opposite spatial gradients and $\text{NO}$ titration.}
+While daily $\text{PM}_{2.5}$ is $+12.4\;\mu\text{g}\,\text{m}^{-3}$ ($+17.4\%$) higher in Beijing's urban core, daily $\text{O}_3$ is $-5.2\;\mu\text{g}\,\text{m}^{-3}$ ($-8.5\%$) lower (Table~\ref{tab:comparison}). Examining $\text{NO}_2$ and $\text{O}_x = \text{O}_3 + \text{NO}_2$ explains this contrast: heavy urban traffic elevates $\text{NO}_2$ by $+20.5\;\mu\text{g}\,\text{m}^{-3}$ ($+55.7\%$), and fresh $\text{NO}$ emissions titrate $\text{O}_3$ into $\text{NO}_2$ ($\text{NO} + \text{O}_3 \rightarrow \text{NO}_2 + \text{O}_2$), conserving total odd oxygen~\cite{clapp2001}. Because urban $\text{O}_x$ exceeds suburban $\text{O}_x$ by $+8.3\;\text{ppb}$ ($+16.4\%$), the urban $\text{O}_3$ deficit reflects local $\text{NO}$ titration rather than lower photochemical oxidant loading. In summer ($\text{JJA}$), intense solar radiation and rapid VOC-peroxy radical cycling~\cite{seinfeld2016} offset titration, narrowing the urban--suburban $\text{O}_3$ difference to $-2.0\;\mu\text{g}\,\text{m}^{-3}$ ($p_{\text{MWU}} = 0.327$).
+
+\paragraph{Synoptic haze vs.\ seasonal periodicity and 2013--2017 trends.}
+The winter correlations (Figure~\ref{fig:correlations}) explain why Eq.~(\ref{eq:seasonal}) captures $61\%$ of daily ($93\%$ of monthly) $\text{O}_3$ variance but only $5\%$ of daily ($34\%$ of monthly) $\text{PM}_{2.5}$ variance: winter $\text{PM}_{2.5}$ alternates on 4--7~day synoptic timescales between stagnant, humid southerly flow ($\rho = +0.76$ with \texttt{DEWP}, promoting aqueous secondary aerosol formation) and clean north-westerly cold fronts ($\rho = -0.73$ with \texttt{WSPM}, sweeping out $\text{PM}_{2.5}$ and $\text{NO}_x$ while mixing down background $\text{O}_3$, hence $\rho = +0.84$ between winter $\text{O}_3$ and \texttt{WSPM}). Over 2013--2017, clean-air controls reduced $\text{PM}_{2.5}$ by $-3.4$ to $-3.7\;\mu\text{g}\,\text{m}^{-3}\,\text{yr}^{-1}$, but urban $\text{O}_3$ rose by $+3.5 \pm 0.5\;\mu\text{g}\,\text{m}^{-3}\,\text{yr}^{-1}$, narrowing the urban--suburban $\text{O}_3$ gap as reduced $\text{NO}_x$ titration and lower aerosol radical scavenging enhanced urban $\text{O}_3$ production~\cite{li2019}.
+
+\paragraph{Limitations.}
+First, daily pollutant series are non-normal (Table~\ref{tab:normality}) and autocorrelated; we addressed both via rank tests and a 7-day moving-block bootstrap, though explicit autoregressive or spectral models could further resolve 4--7~day synoptic cycles. Second, sensor dropouts reach $6.01\%$ for $\text{O}_3$ at Wanliu and $4.92\%$ for $\text{CO}$. Third, the dataset lacks boundary-layer height, solar actinic flux, and VOC measurements needed for full chemical closure.
+
+% ---------------------------------------------------------------------------
+\section{Conclusion}
+\label{sec:conclusion}
+Across all 12 Beijing PRSA monitoring stations (420,768 hourly records, 2013--2017), the eight urban core stations exhibit $+12.4\;\mu\text{g}\,\text{m}^{-3}$ ($+17.4\%$, $p = 2.2 \times 10^{-137}$) higher daily $\text{PM}_{2.5}$ but $-5.2\;\mu\text{g}\,\text{m}^{-3}$ ($-8.5\%$, $p = 8.3 \times 10^{-72}$) lower daily $\text{O}_3$ than the four suburban stations due to $\text{NO}$ titration, while total oxidant $\text{O}_x$ is $+8.3\;\text{ppb}$ higher in the city. Sinusoidal curve fitting and rank correlations confirm that $\text{PM}_{2.5}$ and $\text{O}_3$ cycle six months out of phase and that multi-year $\text{PM}_{2.5}$ reductions ($-3.4\;\mu\text{g}\,\text{m}^{-3}\,\text{yr}^{-1}$) coincided with rising urban $\text{O}_3$ ($+3.5\;\mu\text{g}\,\text{m}^{-3}\,\text{yr}^{-1}$).
+
+% ---------------------------------------------------------------------------
+\section{Reproducibility}
+\label{sec:repro}
+\textbf{Repository:} \url{https://github.com/IsmayilHuseynzade/Cspc_Capstone_Team}
+
+The repository contains the 12 raw PRSA CSV files in \texttt{data/}, the Python modules in \texttt{src/}, 26 unit tests in \texttt{tests/}, the pinned \texttt{environment.yml}, the \texttt{Snakefile}, all generated outputs in \texttt{results/}, and this manuscript. Reproduce all results with:
+\begin{verbatim}
+conda env create -f environment.yml
+conda activate cspc-beijing-aq
+pytest -v && snakemake --cores 1
+\end{verbatim}
+Table~\ref{tab:contributions} lists the contributions of each team member.
+
+\begin{table}[h]
+  \centering
+  \caption{Team member specialties and project contributions.}
+  \label{tab:contributions}
+  \vspace{-0.4em}
+  \footnotesize
+  \begin{tabular}{@{}p{2.0cm}p{1.6cm}p{4.1cm}@{}}
+    \toprule
+    Member & Specialty & Main Contributions \\
+    \midrule
+    Ismayil Huseynzade & Petroleum Engineering & Project lead, research design, pipeline integration (\texttt{clean\_data.py}, \texttt{analyze\_data.py}), manuscript coordination \\
+    Yusif Mammadzada & Geoscience & Meteorological correlations, $\text{NO}_x$ titration and $\text{O}_x$ interpretation, Related Work \& Discussion \\
+    Abdul Nasirov & Computer Science & Repository architecture, \texttt{Snakefile} automation, \texttt{environment.yml} dependency pinning \\
+    Omar Najafov & Computer Science & Sinusoidal model (\texttt{curve\_fit}), linear least-squares initial solver, Methods section \\
+    Rafig Hasanli & Computer Science & Normality (\texttt{shapiro}, \texttt{probplot}), rank tests, block bootstrap, \texttt{pytest} suite, Data section \\
+    Tamerlan Mirzazada & Computer Science & Matplotlib figures (\texttt{plot\_results.py}), \texttt{booktabs} tables, Results section, LaTeX formatting \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\section{AI Usage Disclosure}
+\label{sec:ai}
+In accordance with the course academic-integrity policy, we disclose the use of an AI coding and writing assistant (Google Antigravity, using Claude Opus and Gemini models) during this project:
+\begin{itemize}
+  \item \textbf{Code and pipeline generation:} Assisted in writing and debugging the modular Python scripts in \texttt{src/} (\texttt{config.py}, \texttt{clean\_data.py}, \texttt{analyze\_data.py}, and \texttt{plot\_results.py}), the \texttt{Snakefile}, and the 26 \texttt{pytest} unit tests in \texttt{tests/\allowbreak test\_analysis.py}.
+  \item \textbf{Data analysis and visualisation:} All numbers, test statistics, fitted parameters, and plots were computed by executing the Python scripts on the 12 raw CSV files in \texttt{data/}; AI was used to refine Matplotlib figure layouts and export \texttt{booktabs} tables.
+  \item \textbf{Manuscript drafting and editing:} Assisted in drafting and formatting the LaTeX manuscript sections using the exact metrics in \texttt{results/metrics\_summary.csv}. All code and text were verified against the executed pipeline outputs.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+%  REFERENCES
+% ---------------------------------------------------------------------------
+\begin{thebibliography}{9}
+
+\bibitem{dataset}
+Song Xi Chen. 2017.
+\textit{Beijing Multi-Site Air-Quality Data Set}.
+UCI Machine Learning Repository.
+\url{https://archive.ics.uci.edu/dataset/501/beijing+multi+site+air+quality+data}
+
+\bibitem{zhang2017}
+Shuyi Zhang, Bin Guo, Anlan Dong, Jing He, Ziping Xu, and Song Xi Chen. 2017.
+Cautionary Tales on Air-Quality Improvement in Beijing.
+\textit{Proc. R. Soc. A} 473, 2205 (2017), 20170457.
+
+\bibitem{zheng2018}
+Bo Zheng et al. 2018.
+Trends in China's Anthropogenic Emissions Since 2010 as the Consequence of Clean Air Actions.
+\textit{Atmos. Chem. Phys.} 18, 19 (2018), 14095--14111.
+
+\bibitem{seinfeld2016}
+John H. Seinfeld and Spyros N. Pandis. 2016.
+\textit{Atmospheric Chemistry and Physics} (3rd ed.).
+John Wiley \& Sons, Hoboken, NJ.
+
+\bibitem{clapp2001}
+L. J. Clapp and M. E. Jenkin. 2001.
+Analysis of the Relationship Between Ambient Levels of O$_3$, NO$_2$ and NO as a Function of NO$_x$ in the UK.
+\textit{Atmos. Environ.} 35, 36 (2001), 6391--6405.
+
+\bibitem{li2019}
+Ke Li, Daniel J. Jacob, Hong Liao, Lu Shen, Qiang Zhang, and Kelvin H. Bates. 2019.
+Anthropogenic Drivers of 2013--2017 Trends in Summer Surface Ozone in China.
+\textit{Proc. Natl. Acad. Sci. U.S.A.} 116, 2 (2019), 422--427.
+
+\bibitem{scipy}
+Pauli Virtanen et al. 2020.
+SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python.
+\textit{Nature Methods} 17 (2020), 261--272.
+
+\bibitem{numpy}
+Charles R. Harris et al. 2020.
+Array Programming with NumPy.
+\textit{Nature} 585 (2020), 357--362.
+
+\bibitem{snakemake}
+Felix M\"{o}lder et al. 2021.
+Sustainable Data Analysis with Snakemake.
+\textit{F1000Research} 10 (2021), 33.
+
+\end{thebibliography}
+
+\end{document}
