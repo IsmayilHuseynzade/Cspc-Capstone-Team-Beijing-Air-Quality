@@ -1,0 +1,74 @@
+import numpy as np
+import pandas as pd
+import pytest
+import clean_data as cd
+import config as cfg
+#Focused pytest unit and integration suite for the Beijing air quality pipeline.
+HEADER='"No","year","month","day","hour","PM2.5","PM10","SO2","NO2","CO","O3","TEMP","PRES","DEWP","RAIN","wd","WSPM","station"'
+
+def write_csv(path, station, n_hours=6, na_row=1): # write synthetic PRSA CSV with NA tokens on na_row
+    rows=[HEADER]
+    for i in range(n_hours):
+        if i==na_row:
+            rows.append(f'{i+1},2013,3,1,{i},NA,NA,3,NA,300,NA,NA,1024.5,-21.4,0,NA,NA,"{station}"')
+        else:
+            rows.append(f'{i+1},2013,3,1,{i},{10+i},{20+i},3,17,300,89,{-0.5+i},1024.5,-21.4,0,"NNW",{1.0+i},"{station}"')
+    path.write_text("\n".join(rows)+"\n", encoding="utf-8")
+    return path
+
+def hourly_df(temp, pm, station="Dongsi"): # build synthetic hourly DataFrame for cleaning tests
+    n=len(temp)
+    df=pd.DataFrame({"station": station, "datetime": pd.date_range("2013-03-01", periods=n, freq="h"), **{c: np.ones(n) for c in cfg.NUMERIC_COLS}})
+    df["TEMP"], df["PM2.5"]=temp, pm
+    return df
+
+def test_na_parsing(tmp_path): # verify NA tokens parse to NaN while valid numbers stay numeric
+    df=cd.load_station(write_csv(tmp_path/"PRSA_Data_Dongsi.csv", "Dongsi"))
+    assert len(df)==6 and df["PM2.5"].dtype.kind=="f"
+    assert np.isnan(df.loc[1, "PM2.5"]) and np.isnan(df.loc[1, "TEMP"]) and pd.isna(df.loc[1, "wd"])
+    assert df.loc[0, "PM2.5"]==10 and df.loc[3, "datetime"]==pd.Timestamp("2013-03-01 03:00")
+
+def test_merge_stations(tmp_path): # verify multi station merge assigns groups sorts chronologically keeps NAs
+    write_csv(tmp_path/"x.csv", "Dongsi")
+    write_csv(tmp_path/"y.csv", "Dingling")
+    merged=cd.load_all(tmp_path)
+    assert len(merged)==12 and set(merged["group"])=={"urban", "suburban"}
+    assert merged.loc[merged["station"]=="Dongsi", "group"].eq("urban").all()
+    assert all(sub["datetime"].is_monotonic_increasing for _, sub in merged.groupby("station"))
+    assert int(merged["PM2.5"].isna().sum())==2
+
+def test_duplicate_rows_raise(tmp_path): # verify duplicated (station, datetime) rows trigger ValueError
+    write_csv(tmp_path/"x.csv", "Dongsi")
+    write_csv(tmp_path/"y.csv", "Dongsi")
+    with pytest.raises(ValueError, match="Duplicated"):
+        cd.load_all(tmp_path)
+
+def test_flag_nonphysical(): # verify negative pollutants/wind become NaN while negative temperatures remain valid
+    df=hourly_df([-5.0, 2.0, 3.0], [5.0, -1.0, 7.0])
+    df.loc[2, "WSPM"]=-0.5
+    out, n=cd.flag_nonphysical(df)
+    assert n==2 and np.isnan(out.loc[1, "PM2.5"]) and np.isnan(out.loc[2, "WSPM"])
+    assert out.loc[0, "TEMP"]==-5.0
+
+def test_interp_meteo(): # verify <=3h meteo gaps interpolate, longer gaps remain NaN, pollutants untouched
+    temp=[0.0, np.nan, np.nan, 3.0, 4.0]+[np.nan]*5+[10.0]
+    out, filled=cd.interp_meteo(hourly_df(temp, [np.nan]*len(temp)), limit=3)
+    out=out.sort_values("datetime").reset_index(drop=True)
+    assert out.loc[1, "TEMP"]==pytest.approx(1.0) and out.loc[2, "TEMP"]==pytest.approx(2.0)
+    assert out["TEMP"].isna().sum()>0 and out["PM2.5"].isna().all() and filled>=2
+
+def test_daily_means(): # verify 18h coverage threshold, group label, and RAIN daily total conversion
+    pm=np.full(48, 10.0)
+    pm[24:31]=np.nan
+    df=hourly_df(np.zeros(48), pm)
+    df["RAIN"]=0.5
+    daily=cd.daily_means(df, min_h=18)
+    assert daily.loc[0, "PM2.5"]==pytest.approx(10.0) and np.isnan(daily.loc[1, "PM2.5"])
+    assert daily.loc[0, "RAIN"]==pytest.approx(12.0) and daily.loc[0, "group"]=="urban"
+
+
+def test_real_na_count(): # integration test verifying parsed NaN count matches raw ,NA tokens in PRSA CSV
+    path=sorted(cfg.DATA_DIR.glob("*.csv"))[0]
+    df=cd.load_station(path)
+    raw_na=sum(line.count(",NA") for line in path.read_text(encoding="utf-8").splitlines()[1:])
+    assert len(df)==35064 and int(df[cfg.NUMERIC_COLS+["wd"]].isna().sum().sum())==raw_na
