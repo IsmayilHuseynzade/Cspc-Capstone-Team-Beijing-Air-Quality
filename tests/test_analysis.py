@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 import clean_data as cd
+import analyze_data as ad
 import config as cfg
 #Focused pytest unit and integration suite for the Beijing air quality pipeline.
 HEADER='"No","year","month","day","hour","PM2.5","PM10","SO2","NO2","CO","O3","TEMP","PRES","DEWP","RAIN","wd","WSPM","station"'
@@ -65,6 +66,11 @@ def test_daily_means(): # verify 18h coverage threshold, group label, and RAIN d
     daily=cd.daily_means(df, min_h=18)
     assert daily.loc[0, "PM2.5"]==pytest.approx(10.0) and np.isnan(daily.loc[1, "PM2.5"])
     assert daily.loc[0, "RAIN"]==pytest.approx(12.0) and daily.loc[0, "group"]=="urban"
+
+
+def test_total_oxidant(): # verify Ox=O3+NO2 unit conversion from ug/m3 to ppb
+    df=pd.DataFrame({"O3": [ad.UGM3_PER_PPB["O3"]*10], "NO2": [ad.UGM3_PER_PPB["NO2"]*5]})
+    assert ad.add_ox(df)["OX_ppb"].iloc[0]==pytest.approx(15.0)
 
 
 def test_real_na_count(): # integration test verifying parsed NaN count matches raw ,NA tokens in PRSA CSV
