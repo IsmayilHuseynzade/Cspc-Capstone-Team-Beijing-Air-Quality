@@ -67,11 +67,19 @@ def test_daily_means(): # verify 18h coverage threshold, group label, and RAIN d
     assert daily.loc[0, "PM2.5"]==pytest.approx(10.0) and np.isnan(daily.loc[1, "PM2.5"])
     assert daily.loc[0, "RAIN"]==pytest.approx(12.0) and daily.loc[0, "group"]=="urban"
 
+def test_normality(): # verify Shapiro-Wilk separates Gaussian from right-skewed exponential samples
+    rng=np.random.default_rng(1)
+    assert ad.normality_test(rng.normal(size=1000))["p_value"]>0.01
+    assert ad.normality_test(rng.exponential(size=1000))["p_value"]<1e-6
 
 def test_total_oxidant(): # verify Ox=O3+NO2 unit conversion from ug/m3 to ppb
     df=pd.DataFrame({"O3": [ad.UGM3_PER_PPB["O3"]*10], "NO2": [ad.UGM3_PER_PPB["NO2"]*5]})
     assert ad.add_ox(df)["OX_ppb"].iloc[0]==pytest.approx(15.0)
 
+def test_group_daily_means(): # verify 50% station-coverage requirement and meteorological season assignment
+    daily=pd.DataFrame({"station": cfg.SUBURBAN, "group": "suburban", "date": pd.Timestamp("2013-03-01"), "PM2.5": [10.0, 20.0, np.nan, np.nan], "O3": [10.0, np.nan, np.nan, np.nan]})
+    g=ad.group_daily_means(daily, min_frac=0.5)
+    assert g.loc[0, "PM2.5"]==pytest.approx(15.0) and np.isnan(g.loc[0, "O3"]) and g.loc[0, "season"]=="MAM"
 
 def test_real_na_count(): # integration test verifying parsed NaN count matches raw ,NA tokens in PRSA CSV
     path=sorted(cfg.DATA_DIR.glob("*.csv"))[0]
