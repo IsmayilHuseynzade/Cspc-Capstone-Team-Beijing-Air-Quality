@@ -72,6 +72,17 @@ def test_normality(): # verify Shapiro-Wilk separates Gaussian from right-skewed
     assert ad.normality_test(rng.normal(size=1000))["p_value"]>0.01
     assert ad.normality_test(rng.exponential(size=1000))["p_value"]<1e-6
 
+def test_block_bootstrap(): # verify moving-block bootstrap is deterministic, covers true mean, and estimates SE
+    d=5.0+np.random.default_rng(2).normal(size=1000)
+    r1, r2=ad.block_boot_ci(d), ad.block_boot_ci(d)
+    assert r1==r2 and r1[1]<5.0<r1[2] and r1[0]==pytest.approx(1.0/np.sqrt(1000), rel=0.25)
+
+def test_compare_groups(): # verify compare_groups detects positive shift in mean, relative diff, MWU, and Wilcoxon
+    sub=np.random.default_rng(3).lognormal(4.0, 0.5, size=500)
+    res=ad.compare_groups(sub*1.2, sub, alt="greater")
+    assert res["mean_diff"]>0 and res["diff_ci_low"]>0 and res["wilcoxon_p"]<1e-10 and res["mannwhitney_p"]<1e-4
+    assert res["rel_diff_pct"]==pytest.approx(20.0, rel=1e-6)
+
 def test_total_oxidant(): # verify Ox=O3+NO2 unit conversion from ug/m3 to ppb
     df=pd.DataFrame({"O3": [ad.UGM3_PER_PPB["O3"]*10], "NO2": [ad.UGM3_PER_PPB["NO2"]*5]})
     assert ad.add_ox(df)["OX_ppb"].iloc[0]==pytest.approx(15.0)
