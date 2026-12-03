@@ -2,6 +2,8 @@ import numpy as np
 import pandas as pd
 from scipy import optimize, stats
 import config as cfg
+import argparse
+from pathlib import Path
 
 UGM3_PER_PPB={"O3": 48.0/24.45, "NO2": 46.01/24.45} # ug/m3 per ppb at 25 C, 1013.25 hPa
 COMPARE_VARS={"PM2.5": "greater", "O3": "less", "NO2": "greater", "OX_ppb": "two-sided"}
@@ -144,3 +146,23 @@ def run_correlations(gd): # compute Spearman rank correlations for ALL, DJF, and
     out["n_tests"]=len(out)
     out["significant_bonferroni"]=out["spearman_p"]<cfg.ALPHA/len(out)
     return out
+
+def main(argv=None): # CLI entry point: compute group means, tests, seasonal fits, and correlations
+    p=argparse.ArgumentParser(description="Run statistical tests, curve fits, and Spearman correlations.")
+    p.add_argument("--results-dir", type=Path, default=cfg.RESULTS_DIR)
+    args=p.parse_args(argv)
+    inter, tabs=args.results_dir/"intermediate", args.results_dir/"tables"
+    tabs.mkdir(parents=True, exist_ok=True)
+    st_daily=add_ox(pd.read_csv(inter/"daily_station_means.csv", parse_dates=["date"]))
+    gd=group_daily_means(st_daily)
+    print(f"[analyze] {gd['date'].nunique()} days x {gd['group'].nunique()} groups")
+    run_normality(gd).to_csv(tabs/"normality_tests.csv", index=False)
+    run_comparisons(gd).to_csv(tabs/"group_comparison_tests.csv", index=False)
+    params, curves=run_seasonal_fits(gd)
+    params.to_csv(tabs/"seasonal_fit_params.csv", index=False)
+    curves.to_csv(inter/"seasonal_fit_curves.csv", index=False)
+    run_correlations(gd).to_csv(tabs/"correlations.csv", index=False)
+    print("[analyze] done")
+
+if __name__=="__main__":
+    main()
