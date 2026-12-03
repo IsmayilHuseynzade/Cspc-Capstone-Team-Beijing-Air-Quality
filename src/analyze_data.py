@@ -6,6 +6,9 @@ import config as cfg
 UGM3_PER_PPB={"O3": 48.0/24.45, "NO2": 46.01/24.45} # ug/m3 per ppb at 25 C, 1013.25 hPa
 COMPARE_VARS={"PM2.5": "greater", "O3": "less", "NO2": "greater", "OX_ppb": "two-sided"}
 FIT_VARS=["PM2.5", "O3"]
+CORR_POLLS=["PM2.5", "O3", "NO2"]
+CORR_DRIVERS=["TEMP", "WSPM", "DEWP", "PRES", "RAIN"]
+
 
 def add_ox(daily): # add total oxidant Ox=O3+NO2 in ppb to separate NO titration from O3 production
     out=daily.copy()
@@ -124,3 +127,20 @@ def run_seasonal_fits(gd): # fit daily and monthly group sinusoids; return (para
             curves.append(pd.DataFrame({"date": sub["date"].to_numpy(), "group": g, "variable": v, "observed": sub[v].to_numpy(), "fitted": fit}))
             params.append({"level": "group_monthly", "group": g, "variable": v, **fit_seasonal(t_m, mon[v].to_numpy())})
     return pd.DataFrame(params), pd.concat(curves, ignore_index=True)
+
+def run_correlations(gd): # compute Spearman rank correlations for ALL, DJF, and JJA with Bonferroni flag
+    rows=[]
+    for g in cfg.GROUPS:
+        gs=gd[gd["group"]==g]
+        for s in cfg.CORR_SEASONS:
+            sub=gs if s=="ALL" else gs[gs["season"]==s]
+            for pol in CORR_POLLS:
+                for drv in CORR_DRIVERS:
+                    x, y=sub[pol].to_numpy(float), sub[drv].to_numpy(float)
+                    ok=np.isfinite(x)&np.isfinite(y)
+                    sr=stats.spearmanr(x[ok], y[ok])
+                    rows.append({"group": g, "season": s, "pollutant": pol, "driver": drv, "n": int(ok.sum()), "spearman_r": float(sr.statistic), "spearman_p": float(sr.pvalue)})
+    out=pd.DataFrame(rows)
+    out["n_tests"]=len(out)
+    out["significant_bonferroni"]=out["spearman_p"]<cfg.ALPHA/len(out)
+    return out
