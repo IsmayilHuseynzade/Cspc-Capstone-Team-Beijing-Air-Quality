@@ -67,6 +67,27 @@ def test_daily_means(): # verify 18h coverage threshold, group label, and RAIN d
     assert daily.loc[0, "PM2.5"]==pytest.approx(10.0) and np.isnan(daily.loc[1, "PM2.5"])
     assert daily.loc[0, "RAIN"]==pytest.approx(12.0) and daily.loc[0, "group"]=="urban"
 
+def test_fit_recovers_params(): # verify curve_fit + lstsq initial guess recovers noisy sinusoid parameters within 3 sigma
+    t=np.arange(0, 4*365, dtype=float)
+    y=ad.seasonal_model(t, 80.0, -0.01, 25.0, 1.2)+10.0*np.random.default_rng(0).standard_normal(t.size)
+    res=ad.fit_seasonal(t, y)
+    assert res["n"]==t.size and 0.0<res["r2"]<1.0 and res["rmse"]==pytest.approx(10.0, rel=0.1)
+    assert abs(res["amplitude"]-25.0)<3*res["amplitude_err"] and abs(res["phase"]-1.2)<3*res["phase_err"]
+    assert abs(res["trend_per_year"]-(-0.01*cfg.PERIOD_DAYS))<3*res["trend_per_year_err"]
+
+def test_fit_sign_and_phase(): # verify negative fitted amplitude flips to A>0 with phase wrapped into [-pi, pi)
+    t=np.arange(0, 730, dtype=float)
+    y=ad.seasonal_model(t, 50.0, 0.0, -10.0, 0.3)+1e-3*np.random.default_rng(4).standard_normal(t.size)
+    res=ad.fit_seasonal(t, y)
+    assert res["amplitude"]==pytest.approx(10.0, rel=1e-4) and -np.pi<=res["phase"]<np.pi
+    assert res["phase"]==pytest.approx(0.3-np.pi, abs=1e-4)
+
+def test_fit_peak_date(): # verify phi=pi/2 places annual peak at T0 (1 March) with R^2 near 1
+    t=np.arange(0, 730, dtype=float)
+    y=ad.seasonal_model(t, 0.0, 0.0, 5.0, np.pi/2.0)+1e-3*np.random.default_rng(5).standard_normal(t.size)
+    res=ad.fit_seasonal(t, y)
+    assert res["peak_date"] in ("28 Feb", "01 Mar") and res["r2"]==pytest.approx(1.0)
+
 def test_normality(): # verify Shapiro-Wilk separates Gaussian from right-skewed exponential samples
     rng=np.random.default_rng(1)
     assert ad.normality_test(rng.normal(size=1000))["p_value"]>0.01
