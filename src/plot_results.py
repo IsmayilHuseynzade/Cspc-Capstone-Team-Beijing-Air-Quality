@@ -1,0 +1,55 @@
+import argparse
+from pathlib import Path
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import config as cfg
+
+COLORS={"urban": "#c0392b", "suburban": "#2471a3"}
+LABELS={"urban": "Urban (8 sites)", "suburban": "Suburban (4 sites)"}
+SINGLE_COL, DOUBLE_COL=3.35, 7.0
+plt.rcParams.update({"font.size": 8, "axes.titlesize": 8, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7, "axes.spines.top": False, "axes.spines.right": False, "savefig.bbox": "tight", "savefig.dpi": 300, "pdf.fonttype": 42})
+
+def save_fig(fig, fig_dir, name): # save figure as vector PDF and high-res PNG, then release memory
+    for ext in ("pdf", "png"):
+        fig.savefig(fig_dir/f"{name}.{ext}")
+    plt.close(fig)
+
+def plot_station_box(st_daily, fig_dir): # Fig. 1: daily PM2.5 and O3 box plots across all 12 stations
+    order=cfg.URBAN+cfg.SUBURBAN
+    fig, axes=plt.subplots(1, 2, figsize=(DOUBLE_COL, 2.4))
+    for ax, var in zip(axes, ["PM2.5", "O3"]):
+        data=[st_daily.loc[st_daily["station"]==s, var].dropna().to_numpy() for s in order]
+        bp=ax.boxplot(data, widths=0.6, patch_artist=True, showfliers=False, medianprops={"color": "k", "lw": 1})
+        for patch, s in zip(bp["boxes"], order):
+            patch.set_facecolor(COLORS[cfg.STATION_GROUP[s]])
+            patch.set_alpha(0.55)
+        ax.plot(range(1, len(order)+1), [d.mean() for d in data], "kD", ms=3, label="Mean")
+        ax.set_xticks(range(1, len(order)+1))
+        ax.set_xticklabels(order, rotation=55, ha="right")
+        ax.axvline(len(cfg.URBAN)+0.5, color="grey", ls="--", lw=0.8)
+        ax.set_ylabel(f"Daily mean {var} ({cfg.UNITS[var]})")
+        ax.set_title(f"{var}: urban (red) vs. suburban (blue)")
+        ax.set_ylim(top=ax.get_ylim()[1]*1.12)
+    axes[0].legend(loc="upper right", frameon=False, handletextpad=0.2)
+    fig.tight_layout()
+    save_fig(fig, fig_dir, "fig1_station_distributions")
+
+def plot_seasonal_diffs(tests, fig_dir): # Fig. 2: urban minus suburban mean differences with 95% bootstrap CIs
+    vcols={"PM2.5": "#7d3c98", "NO2": "#d68910", "O3": "#17a589"}
+    seasons=["ALL"]+cfg.SEASON_ORDER
+    w, x=0.26, np.arange(len(seasons))
+    fig, ax=plt.subplots(figsize=(SINGLE_COL, 2.2))
+    for k, var in enumerate(vcols):
+        sub=tests[tests["variable"]==var].set_index("season").loc[seasons]
+        err=np.vstack([sub["mean_diff"]-sub["diff_ci_low"], sub["diff_ci_high"]-sub["mean_diff"]])
+        ax.bar(x+(k-1)*w, sub["mean_diff"], w, yerr=err, capsize=1.5, color=vcols[var], label=var, error_kw={"lw": 0.7})
+    ax.axhline(0, color="k", lw=0.6)
+    ax.set_xticks(x)
+    ax.set_xticklabels(seasons)
+    ax.set_ylabel("Urban − suburban (µg/m³)")
+    ax.legend(frameon=False, ncol=3, loc="upper left")
+    fig.tight_layout()
+    save_fig(fig, fig_dir, "fig2_seasonal_differences")
