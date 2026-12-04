@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import config as cfg
 
-from analyze_data import monthly_means
+from analyze_data import CORR_DRIVERS, CORR_POLLS, monthly_means
 
 COLORS={"urban": "#c0392b", "suburban": "#2471a3"}
 LABELS={"urban": "Urban (8 sites)", "suburban": "Suburban (4 sites)"}
@@ -73,3 +73,25 @@ def plot_seasonal_fit(curves, params, fig_dir): # Fig. 3: daily/monthly series a
     axes[1].set_xlabel("Date")
     fig.tight_layout()
     save_fig(fig, fig_dir, "fig3_seasonal_fit")    
+
+def plot_corr_heatmap(corr, fig_dir): # Fig. 4: Spearman rank correlation heatmaps for ALL, DJF, and JJA
+    rows=[(p, g) for p in CORR_POLLS for g in cfg.GROUPS]
+    panels=[("ALL", "All seasons"), ("DJF", "Winter (DJF)"), ("JJA", "Summer (JJA)")]
+    fig, axes=plt.subplots(1, 3, figsize=(DOUBLE_COL, 2.3), sharey=True)
+    for ax, (season, title) in zip(axes, panels):
+        sub=corr[corr["season"]==season].set_index(["pollutant", "group", "driver"])
+        mat=np.array([[sub.loc[(p, g, d), "spearman_r"] for d in CORR_DRIVERS] for p, g in rows])
+        sig=np.array([[sub.loc[(p, g, d), "significant_bonferroni"] for d in CORR_DRIVERS] for p, g in rows])
+        im=ax.imshow(mat, cmap="RdBu_r", vmin=-1, vmax=1, aspect="auto")
+        for i in range(mat.shape[0]):
+            for j in range(mat.shape[1]):
+                ax.text(j, i, f"{mat[i, j]:+.2f}{'*' if sig[i, j] else ''}", ha="center", va="center", fontsize=6, color="white" if abs(mat[i, j])>0.55 else "black")
+        ax.set_xticks(range(len(CORR_DRIVERS)))
+        ax.set_xticklabels(CORR_DRIVERS)
+        ax.set_title(title)
+        ax.spines[:].set_visible(False)
+    axes[0].set_yticks(range(len(rows)))
+    axes[0].set_yticklabels([f"{p} ({g[0].upper()})" for p, g in rows])
+    fig.tight_layout()
+    fig.colorbar(im, ax=axes, fraction=0.02, pad=0.01).set_label(r"Spearman $\rho$")
+    save_fig(fig, fig_dir, "fig4_correlation_heatmap")
