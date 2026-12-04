@@ -95,3 +95,66 @@ def plot_corr_heatmap(corr, fig_dir): # Fig. 4: Spearman rank correlation heatma
     fig.tight_layout()
     fig.colorbar(im, ax=axes, fraction=0.02, pad=0.01).set_label(r"Spearman $\rho$")
     save_fig(fig, fig_dir, "fig4_correlation_heatmap")
+
+def fmt_p(p): # format p-value for LaTeX scientific notation with 1e-300 floor
+    if not np.isfinite(p):
+        return "--"
+    if p<1e-300:
+        return r"$<10^{-300}$"
+    if p>=0.001:
+        return f"${p:.3f}$"
+    m, e=f"{p:.1e}".split("e")
+    return rf"${m}\times10^{{{int(e)}}}$"
+
+def write_tex(path, lines): # write LaTeX booktabs table lines to disk
+    path.write_text("\n".join(lines)+"\n", encoding="utf-8")
+
+def tab_comparison(tests, tab_dir): # write Table 2: four-year urban vs. suburban daily comparison
+    names={"PM2.5": r"PM$_{2.5}$ ($\mu$g\,m$^{-3}$)", "NO2": r"NO$_2$ ($\mu$g\,m$^{-3}$)", "O3": r"O$_3$ ($\mu$g\,m$^{-3}$)", "OX_ppb": r"O$_x$ (ppb)"}
+    lines=[r"\begin{tabular}{@{}lrrrrr@{}}", r"\toprule", r"Variable & Urban & Suburban & $\Delta$ [95\% CI] & $p_{\mathrm{MWU}}$ & $p_{\mathrm{Wil}}$ \\", r"\midrule"]
+    for v, lbl in names.items():
+        r=tests[(tests["variable"]==v)&(tests["season"]=="ALL")].iloc[0]
+        lines.append(f"{lbl} & ${r['mean_urban']:.1f}\\pm{r['std_urban']:.1f}$ & ${r['mean_suburban']:.1f}\\pm{r['std_suburban']:.1f}$ & ${r['mean_diff']:+.1f}$ [{r['diff_ci_low']:+.1f}, {r['diff_ci_high']:+.1f}] & {fmt_p(r['mannwhitney_p'])} & {fmt_p(r['wilcoxon_p'])} \\\\")
+    write_tex(tab_dir/"tab_group_comparison.tex", lines+[r"\bottomrule", r"\end{tabular}"])
+
+def tab_seasonal(params, tab_dir): # write Table 3: sinusoidal fit parameters and daily/monthly R^2
+    lines=[r"\begin{tabular}{@{}llrrrrr@{}}", r"\toprule", r"Var. & Group & $A$ & Peak & $b$ (yr$^{-1}$) & $R^2_{\mathrm{d}}$ & $R^2_{\mathrm{m}}$ \\", r"\midrule"]
+    grp, mon=params[params["level"]=="group"], params[params["level"]=="group_monthly"]
+    for v, tex in (("PM2.5", r"PM$_{2.5}$"), ("O3", r"O$_3$")):
+        for g in cfg.GROUPS:
+            r=grp[(grp["variable"]==v)&(grp["group"]==g)].iloc[0]
+            m=mon[(mon["variable"]==v)&(mon["group"]==g)].iloc[0]
+            lines.append(f"{tex} & {g} & ${r['amplitude']:.1f}\\pm{r['amplitude_err']:.1f}$ & {r['peak_date']}\\,($\\pm{r['peak_doy_err']:.0f}$\\,d) & ${r['trend_per_year']:+.1f}\\pm{r['trend_per_year_err']:.1f}$ & {r['r2']:.2f} & {m['r2']:.2f} \\\\")
+    write_tex(tab_dir/"tab_seasonal_fit.tex", lines+[r"\bottomrule", r"\end{tabular}"])
+
+def tab_normality(norm, tab_dir): # write Table 1: Shapiro-Wilk W and p for raw and log daily series
+    lines=[r"\begin{tabular}{@{}llrrrr@{}}", r"\toprule", r"Var. & Group & $W_{\mathrm{raw}}$ & $p_{\mathrm{raw}}$ & $W_{\log}$ & $p_{\log}$ \\", r"\midrule"]
+    for v, tex in (("PM2.5", r"PM$_{2.5}$"), ("O3", r"O$_3$")):
+        for g in cfg.GROUPS:
+            s=norm[(norm["variable"]==v)&(norm["group"]==g)].set_index("transform")
+            lines.append(f"{tex} & {g} & {s.loc['raw', 'W']:.3f} & {fmt_p(s.loc['raw', 'p_value'])} & {s.loc['log', 'W']:.3f} & {fmt_p(s.loc['log', 'p_value'])} \\\\")
+    write_tex(tab_dir/"tab_normality.tex", lines+[r"\bottomrule", r"\end{tabular}"])
+
+def main(argv=None): # CLI entry point: render all 4 figures and 3 LaTeX tables
+    p=argparse.ArgumentParser(description="Generate figures and LaTeX tables.")
+    p.add_argument("--results-dir", type=Path, default=cfg.RESULTS_DIR)
+    args=p.parse_args(argv)
+    inter, tabs, figs=args.results_dir/"intermediate", args.results_dir/"tables", args.results_dir/"figures"
+    figs.mkdir(parents=True, exist_ok=True)
+    st_daily=pd.read_csv(inter/"daily_station_means.csv", parse_dates=["date"])
+    curves=pd.read_csv(inter/"seasonal_fit_curves.csv", parse_dates=["date"])
+    norm=pd.read_csv(tabs/"normality_tests.csv")
+    tests=pd.read_csv(tabs/"group_comparison_tests.csv")
+    params=pd.read_csv(tabs/"seasonal_fit_params.csv")
+    corr=pd.read_csv(tabs/"correlations.csv")
+    plot_station_box(st_daily, figs)
+    plot_seasonal_diffs(tests, figs)
+    plot_seasonal_fit(curves, params, figs)
+    plot_corr_heatmap(corr, figs)
+    tab_comparison(tests, tabs)
+    tab_seasonal(params, tabs)
+    tab_normality(norm, tabs)
+    print(f"[plot] wrote 4 figures to {figs} and 3 LaTeX tables")
+
+if __name__=="__main__":
+    main()    
