@@ -7,6 +7,8 @@ import numpy as np
 import pandas as pd
 import config as cfg
 
+from analyze_data import monthly_means
+
 COLORS={"urban": "#c0392b", "suburban": "#2471a3"}
 LABELS={"urban": "Urban (8 sites)", "suburban": "Suburban (4 sites)"}
 SINGLE_COL, DOUBLE_COL=3.35, 7.0
@@ -53,3 +55,21 @@ def plot_seasonal_diffs(tests, fig_dir): # Fig. 2: urban minus suburban mean dif
     ax.legend(frameon=False, ncol=3, loc="upper left")
     fig.tight_layout()
     save_fig(fig, fig_dir, "fig2_seasonal_differences")
+
+def plot_seasonal_fit(curves, params, fig_dir): # Fig. 3: daily/monthly series and sinusoidal fits for PM2.5 and O3
+    fig, axes=plt.subplots(2, 1, figsize=(DOUBLE_COL, 3.8), sharex=True)
+    for ax, var in zip(axes, ["PM2.5", "O3"]):
+        for g in cfg.GROUPS:
+            sub=curves[(curves["variable"]==var)&(curves["group"]==g)].sort_values("date")
+            p=params[(params["level"]=="group")&(params["group"]==g)&(params["variable"]==var)].iloc[0]
+            ax.plot(sub["date"], sub["observed"], color=COLORS[g], lw=0.4, alpha=0.35)
+            mon=monthly_means(sub.rename(columns={"observed": var}), [var])
+            ax.plot(mon["date"], mon[var], "o", color=COLORS[g], ms=2.5, mec="k", mew=0.3)
+            ax.plot(sub["date"], sub["fitted"], color=COLORS[g], lw=1.8, label=f"{LABELS[g]}: A = {p['amplitude']:.1f} ± {p['amplitude_err']:.1f}, peak {p['peak_date']}, $R^2$ = {p['r2']:.2f}")
+        ax.set_ylabel(f"{var} ({cfg.UNITS[var]})")
+        ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), frameon=False, ncol=2, handlelength=1.5)
+        ax.set_ylim(bottom=0)
+    axes[0].set_ylim(top=300)
+    axes[1].set_xlabel("Date")
+    fig.tight_layout()
+    save_fig(fig, fig_dir, "fig3_seasonal_fit")    
