@@ -1,0 +1,113 @@
+\documentclass[sigconf,nonacm]{acmart}
+
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+
+% Allow compilation from either repository root or paper/
+\graphicspath{{results/figures/}{../results/figures/}{results/}{../results/}}
+\makeatletter
+\def\input@path{{results/tables/}{../results/tables/}{results/}{../results/}}
+\makeatother
+
+\begin{document}
+
+\title{Opposite Urban--Suburban Gradients, Anti-Phased Seasonal Cycles, and Meteorological Coupling of PM$_{2.5}$ and O$_3$ Across Twelve Beijing Monitoring Stations (2013--2017)}
+
+\author{Ismayil Huseynzade, Yusif Mammadzada, Abdul Nasirov, Omar Najafov, Rafig Hasanli, Tamerlan Mirzazada}
+\affiliation{\institution{French-Azerbaijani University (UFAZ)}\country{Azerbaijan}}
+\email{{ismayil.huseynzade, yusif.mammadzada, abdul.nasirov, omar.najafov, rafig.hasanli, tamerlan.mirzazada}@ufaz.az}
+
+\maketitle
+
+\section{Results}
+\label{sec:results}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig1_station_distributions}
+  \vspace{-0.6em}
+  \caption{Daily mean $\text{PM}_{2.5}$ (left) and $\text{O}_3$ (right) across the eight urban core stations (red) and four suburban/background stations (blue) over 2013--2017. Boxes show median and IQR, whiskers $1.5\times\text{IQR}$, and black diamonds the four-year mean.}
+  \label{fig:distributions}
+\end{figure*}
+
+\begin{table}[t]
+  \centering
+  \caption{Shapiro--Wilk statistic $W$ and $p$-value for raw and log-transformed daily group-mean $\text{PM}_{2.5}$ and $\text{O}_3$ ($n = 1{,}455$--$1{,}458\;\text{d}$).}
+  \label{tab:normality}
+  \vspace{-0.4em}
+  \input{tab_normality}
+\end{table}
+
+\subsection{Distributions and Normality Diagnostics}
+Figure~\ref{fig:distributions} compares daily $\text{PM}_{2.5}$ and $\text{O}_3$ across all 12 stations. Across all $412{,}029$ valid hourly $\text{PM}_{2.5}$ measurements, the overall mean is $79.8 \pm 80.8\;\mu\text{g}\,\text{m}^{-3}$ (median $55.0\;\mu\text{g}\,\text{m}^{-3}$, 5th--95th percentiles $6.0$--$242.0\;\mu\text{g}\,\text{m}^{-3}$). All eight urban stations have four-year mean $\text{PM}_{2.5}$ between $82.2$ (Tiantan) and $86.2\;\mu\text{g}\,\text{m}^{-3}$ (Dongsi), whereas the four suburban stations span $66.0$ (Dingling), $69.6$ (Huairou), $71.1$ (Changping), and $79.5\;\mu\text{g}\,\text{m}^{-3}$ (Shunyi). Conversely, $\text{O}_3$ is highest at the clean Dingling control site (mean $68.5$, median $61.0\;\mu\text{g}\,\text{m}^{-3}$) and lowest at traffic-heavy urban Wanliu (mean $48.9$, median $32.0\;\mu\text{g}\,\text{m}^{-3}$), which simultaneously has the highest mean $\text{NO}_2$ ($65.3$ vs.\ $27.6\;\mu\text{g}\,\text{m}^{-3}$ at Dingling).
+
+Table~\ref{tab:normality} shows that raw daily $\text{PM}_{2.5}$ is strongly right-skewed and non-normal in both urban ($W = 0.837$, $p = 3.6 \times 10^{-36}$) and suburban ($W = 0.840$, $p = 6.2 \times 10^{-36}$) groups due to winter haze spikes exceeding $400\;\mu\text{g}\,\text{m}^{-3}$. Log transformation brings $\text{PM}_{2.5}$ closer to Gaussian ($W_{\log} = 0.989$ urban, $0.988$ suburban), though normality is still rejected ($p_{\log} < 10^{-8}$ at $n \approx 1{,}458$). Daily $\text{O}_3$ also departs from normality ($W_{\text{raw}} = 0.950$--$0.957$, dropping to $W_{\log} = 0.931$--$0.933$ after log transformation), motivating our reliance on non-parametric tests.
+
+\begin{table}[t]
+  \centering
+  \caption{Four-year urban vs.\ suburban daily comparison ($n = 1{,}454$--$1{,}457$ paired days): mean $\pm$ SD, mean difference $\Delta$ with $95\%$ block-bootstrap CI, and Mann--Whitney ($p_{\text{MWU}}$) and paired Wilcoxon ($p_{\text{Wil}}$) $p$-values.}
+  \label{tab:comparison}
+  \vspace{-0.4em}
+  \resizebox{\linewidth}{!}{\input{tab_group_comparison}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{fig2_seasonal_differences}
+  \vspace{-0.6em}
+  \caption{Mean daily urban minus suburban differences ($\Delta$) for $\text{PM}_{2.5}$, $\text{NO}_2$, and $\text{O}_3$ overall (\texttt{ALL}) and by season, with $95\%$ moving-block bootstrap confidence intervals.}
+  \label{fig:differences}
+\end{figure}
+
+\subsection{Urban vs.\ Suburban Hypothesis Tests}
+Table~\ref{tab:comparison} and Figure~\ref{fig:differences} report the urban--suburban tests:
+\begin{itemize}
+  \item \textbf{Urban $\text{PM}_{2.5}$ excess (H1):} Over $1{,}457$ paired days, urban $\text{PM}_{2.5}$ ($83.6 \pm 70.2\;\mu\text{g}\,\text{m}^{-3}$) exceeds suburban $\text{PM}_{2.5}$ ($71.2 \pm 61.5\;\mu\text{g}\,\text{m}^{-3}$) by $\Delta = +12.4\;\mu\text{g}\,\text{m}^{-3}$ ($95\%$ CI $[+10.9, +14.2]$, $+17.4\%$; $p_{\text{MWU}} = 2.7 \times 10^{-8}$, paired $p_{\text{Wil}} = 2.2 \times 10^{-137}$). The excess peaks in winter ($\text{DJF}$: $+17.5\;\mu\text{g}\,\text{m}^{-3}$, CI $[+13.1, +22.4]$, $+21.2\%$) and autumn ($\text{SON}$: $+15.1\;\mu\text{g}\,\text{m}^{-3}$, $+20.9\%$), and is smallest in spring ($\text{MAM}$: $+7.4\;\mu\text{g}\,\text{m}^{-3}$, $+10.3\%$).
+  \item \textbf{Urban $\text{O}_3$ deficit and $\text{O}_x$ excess (H2):} Four-year daily $\text{O}_3$ is lower in the city ($55.5 \pm 37.6\;\mu\text{g}\,\text{m}^{-3}$) than in the suburbs ($60.6 \pm 37.6\;\mu\text{g}\,\text{m}^{-3}$) by $\Delta = -5.2\;\mu\text{g}\,\text{m}^{-3}$ (CI $[-6.2, -4.1]$, $-8.5\%$, $p_{\text{MWU}} = 4.4 \times 10^{-5}$, $p_{\text{Wil}} = 8.3 \times 10^{-72}$), whereas urban $\text{NO}_2$ is higher by $+20.5\;\mu\text{g}\,\text{m}^{-3}$ (CI $[+19.6, +21.5]$, $+55.7\%$, $p_{\text{MWU}} = 4.9 \times 10^{-123}$). Consequently, total oxidant $\text{O}_x = \text{O}_3 + \text{NO}_2$ is higher in the urban core ($58.7 \pm 17.5$ vs.\ $50.5 \pm 16.8\;\text{ppb}$) by $+8.3\;\text{ppb}$ (CI $[+7.7, +8.9]$, $+16.4\%$, $p_{\text{Wil}} = 1.1 \times 10^{-221}$). Seasonally, the urban $\text{O}_3$ deficit is strong in winter ($-6.0\;\mu\text{g}\,\text{m}^{-3}$, $-17.9\%$), autumn ($-6.7\;\mu\text{g}\,\text{m}^{-3}$, $-17.1\%$), and spring ($-6.1\;\mu\text{g}\,\text{m}^{-3}$, $-8.1\%$), but shrinks to $-2.0\;\mu\text{g}\,\text{m}^{-3}$ in summer ($\text{JJA}$), where the unpaired test is non-significant ($p_{\text{MWU}} = 0.327$, CI $[-4.7, +0.8]$, paired $p_{\text{Wil}} = 6.2 \times 10^{-4}$).
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig3_seasonal_fit}
+  \vspace{-0.6em}
+  \caption{Daily group-mean series (thin lines), monthly means (circles), and non-linear sinusoidal fits from Eq.~(\ref{eq:seasonal}) (thick curves) for $\text{PM}_{2.5}$ (top, clipped at $300\;\mu\text{g}\,\text{m}^{-3}$) and $\text{O}_3$ (bottom) in the urban (red) and suburban (blue) groups (2013--2017).}
+  \label{fig:seasonal}
+\end{figure*}
+
+\begin{table}[t]
+  \centering
+  \caption{Sinusoidal fit parameters ($\pm 1\sigma$) from Eq.~(\ref{eq:seasonal}): amplitude $A$ ($\mu\text{g}\,\text{m}^{-3}$), peak date, linear trend $b$ ($\mu\text{g}\,\text{m}^{-3}\,\text{yr}^{-1}$), and daily ($R^2_{\text{d}}$) vs.\ monthly ($R^2_{\text{m}}$) variance explained.}
+  \label{tab:seasonal}
+  \vspace{-0.4em}
+  \resizebox{\linewidth}{!}{\input{tab_seasonal_fit}}
+\end{table}
+
+\subsection{Seasonal Sinusoidal Curve Fitting}
+Figure~\ref{fig:seasonal} and Table~\ref{tab:seasonal} show the \texttt{curve\_fit} results for Eq.~(\ref{eq:seasonal}):
+\begin{itemize}
+  \item \textbf{Anti-phased cycles (H3):} $\text{O}_3$ has a strong annual amplitude of $A = 42.1 \pm 0.9\;\mu\text{g}\,\text{m}^{-3}$ (urban) and $39.7 \pm 0.9\;\mu\text{g}\,\text{m}^{-3}$ (suburban), both peaking on \textbf{17~June $\pm$ 1~d}. By contrast, $\text{PM}_{2.5}$ peaks in mid-winter---\textbf{30~December $\pm$ 7~d} in the city ($A = 21.6 \pm 2.6\;\mu\text{g}\,\text{m}^{-3}$) and \textbf{11~January $\pm$ 8~d} in the suburbs ($A = 16.0 \pm 2.3\;\mu\text{g}\,\text{m}^{-3}$)---nearly six months out of phase with $\text{O}_3$.
+  \item \textbf{Explained variance:} The sinusoid captures $R^2_{\text{d}} = 0.61$ (urban) and $0.55$ (suburban) of daily $\text{O}_3$ variance, and $R^2_{\text{m}} = 0.93$ and $0.91$ of monthly variance. For $\text{PM}_{2.5}$, however, $R^2_{\text{d}}$ is only $0.05$ (urban, $\text{RMSE} = 68.8\;\mu\text{g}\,\text{m}^{-3}$) and $0.03$ (suburban, $\text{RMSE} = 60.4\;\mu\text{g}\,\text{m}^{-3}$), rising to $R^2_{\text{m}} = 0.34$ and $0.28$ on monthly means, because multi-day synoptic haze spikes dominate daily $\text{PM}_{2.5}$.
+  \item \textbf{Opposing multi-year trends:} From 2013 to 2017, $\text{PM}_{2.5}$ declined by $b = -3.4 \pm 1.6\;\mu\text{g}\,\text{m}^{-3}\,\text{yr}^{-1}$ (urban) and $-3.7 \pm 1.4\;\mu\text{g}\,\text{m}^{-3}\,\text{yr}^{-1}$ (suburban), whereas urban $\text{O}_3$ rose at $+3.5 \pm 0.5\;\mu\text{g}\,\text{m}^{-3}\,\text{yr}^{-1}$ compared with $+0.8 \pm 0.6\;\mu\text{g}\,\text{m}^{-3}\,\text{yr}^{-1}$ at suburban sites.
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig4_correlation_heatmap}
+  \vspace{-0.6em}
+  \caption{Spearman rank correlations ($\rho$) between daily pollutants ($\text{PM}_{2.5}$, $\text{O}_3$, $\text{NO}_2$) in the urban (U) and suburban (S) groups and meteorological drivers across all seasons (left), winter \texttt{DJF} (middle), and summer \texttt{JJA} (right). Asterisks ($^*$) mark $p < 5.56 \times 10^{-4}$ (Bonferroni-corrected across 90 tests).}
+  \label{fig:correlations}
+\end{figure*}
+
+\subsection{Meteorological Correlations}
+Figure~\ref{fig:correlations} shows Spearman correlations ($\rho$) across all seasons, winter (\texttt{DJF}), and summer (\texttt{JJA}), supporting H4:
+\begin{itemize}
+  \item \textbf{Winter stagnation controls $\text{PM}_{2.5}$ and $\text{NO}_2$:} Year-round, $\text{PM}_{2.5}$ correlates negatively with wind speed (\texttt{WSPM}: $\rho = -0.49$ urban, $-0.48$ suburban; $p < 10^{-80}$). In winter (\texttt{DJF}), this coupling sharpens to $\rho = -0.73$ (urban) and $-0.74$ (suburban) with \texttt{WSPM}, and $\rho = +0.76$ and $+0.75$ with dew point (\texttt{DEWP}), while winter $\text{NO}_2$ reaches $\rho = -0.86$ and $-0.82$ with \texttt{WSPM}. In summer (\texttt{JJA}), $\text{PM}_{2.5}$ remains coupled to humidity (\texttt{DEWP}: $\rho = +0.58$ urban, $+0.54$ suburban) while wind sensitivity weakens ($\rho = -0.18$).
+  \item \textbf{Temperature and ventilation drive $\text{O}_3$:} Year-round, $\text{O}_3$ correlates strongly with \texttt{TEMP} ($\rho = +0.74$ urban, $+0.71$ suburban), \texttt{DEWP} ($\rho = +0.53, +0.50$), and negatively with \texttt{PRES} ($\rho = -0.65, -0.63$). Within winter (\texttt{DJF}), $\text{O}_3$ is governed by wind ventilation (\texttt{WSPM}: $\rho = +0.84$ urban, $+0.82$ suburban) and negatively by \texttt{DEWP} ($\rho = -0.61, -0.60$). Within summer (\texttt{JJA}), $\text{O}_3$ increases with \texttt{TEMP} ($\rho = +0.47, +0.42$) and decreases with rainfall (\texttt{RAIN}: $\rho = -0.28, -0.25$).
+\end{itemize}
+
+\end{document}
