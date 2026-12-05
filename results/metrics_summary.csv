@@ -1,0 +1,332 @@
+category,group,variable,season,metric,value,uncertainty,p_value,note
+dataset,,,,n_files,12,,,
+dataset,,,,n_stations,12,,,
+dataset,,,,n_rows_total,420768,,,
+dataset,,,,n_rows_per_station_min,35064,,,
+dataset,,,,n_rows_per_station_max,35064,,,
+dataset,,,,start,2013-03-01T00:00:00,,,
+dataset,,,,end,2017-02-28T23:00:00,,,
+dataset,,,,n_rows_with_any_na,38600,,,
+dataset,,,,pct_numeric_cells_na,1.560026168599064,,,
+dataset,,,,n_nonphysical_flagged,0,,,
+dataset,,,,n_meteo_values_interpolated,1546,,,
+hourly_summary,urban,PM2.5,,mean,83.89416698159829,83.47139351530895,,std; n=275192
+hourly_summary,urban,PM2.5,,median,59.0,,,
+hourly_summary,urban,PM10,,mean,110.79532871096715,94.75132004238304,,std; n=276626
+hourly_summary,urban,PM10,,median,89.0,,,
+hourly_summary,urban,SO2,,mean,17.186041748296226,22.77729845419207,,std; n=275125
+hourly_summary,urban,SO2,,median,8.0,,,
+hourly_summary,urban,NO2,,mean,57.35327101949864,35.819243754728795,,std; n=273301
+hourly_summary,urban,NO2,,median,51.0,,,
+hourly_summary,urban,CO,,mean,1312.5981778949892,1212.6522349609609,,std; n=266944
+hourly_summary,urban,CO,,median,900.0,,,
+hourly_summary,urban,O3,,mean,55.87000590740284,57.59731467841517,,std; n=271693
+hourly_summary,urban,O3,,median,42.0,,,
+hourly_summary,urban,TEMP,,mean,13.65432883271671,11.40149728570142,,std; n=280460
+hourly_summary,urban,TEMP,,median,14.6,,,
+hourly_summary,urban,PRES,,mean,1011.6010524393412,10.39565002457976,,std; n=280460
+hourly_summary,urban,PRES,,median,1011.2,,,
+hourly_summary,urban,DEWP,,mean,2.767556170475036,13.752519977828548,,std; n=280460
+hourly_summary,urban,DEWP,,median,3.4,,,
+hourly_summary,urban,RAIN,,mean,0.0654608078042101,0.8404578467729228,,std; n=280464
+hourly_summary,urban,RAIN,,median,0.0,,,
+hourly_summary,urban,WSPM,,mean,1.6987606959498007,1.22811310882109,,std; n=280480
+hourly_summary,urban,WSPM,,median,1.4,,,
+hourly_summary,suburban,PM2.5,,mean,71.546458925583,74.53330984716958,,std; n=136837
+hourly_summary,suburban,PM2.5,,median,47.0,,,
+hourly_summary,suburban,PM10,,mean,92.16142650679411,84.1078632909161,,std; n=137693
+hourly_summary,suburban,PM10,,median,69.0,,,
+hourly_summary,suburban,SO2,,mean,13.101762228630822,18.889221856485385,,std; n=136622
+hourly_summary,suburban,SO2,,median,5.0,,,
+hourly_summary,suburban,NO2,,mean,37.08027984056268,29.32697739050809,,std; n=135351
+hourly_summary,suburban,NO2,,median,29.0,,,
+hourly_summary,suburban,CO,,mean,1066.6739406413617,1027.629635104552,,std; n=133123
+hourly_summary,suburban,CO,,median,800.0,,,
+hourly_summary,suburban,O3,,mean,60.37787508652558,54.6178492884484,,std; n=135798
+hourly_summary,suburban,O3,,median,51.0,,,
+hourly_summary,suburban,TEMP,,mean,13.288298038191204,11.50547706672591,,std; n=140228
+hourly_summary,suburban,TEMP,,median,14.3,,,
+hourly_summary,suburban,PRES,,mean,1009.0558677258348,10.425516252343328,,std; n=140232
+hourly_summary,suburban,PRES,,median,1008.7,,,
+hourly_summary,suburban,DEWP,,mean,1.911080067563437,13.869368597923598,,std; n=140228
+hourly_summary,suburban,DEWP,,median,2.3,,,
+hourly_summary,suburban,RAIN,,mean,0.0623969564721319,0.7797082007591446,,std; n=140232
+hourly_summary,suburban,RAIN,,median,0.0,,,
+hourly_summary,suburban,WSPM,,mean,1.7924864517969197,1.2806319957122572,,std; n=140240
+hourly_summary,suburban,WSPM,,median,1.4,,,
+hourly_summary,all,PM2.5,,mean,79.79342813248583,80.82239126019613,,std; n=412029
+hourly_summary,all,PM2.5,,median,55.0,,,
+hourly_summary,all,PM10,,mean,104.6026175483142,91.77242556561536,,std; n=414319
+hourly_summary,all,PM10,,median,82.0,,,
+hourly_summary,all,SO2,,mean,15.83083469994924,21.65060311238122,,std; n=411747
+hourly_summary,all,SO2,,median,7.0,,,
+hourly_summary,all,NO2,,mean,50.638585592631394,35.12791179929232,,std; n=408652
+hourly_summary,all,NO2,,median,43.0,,,
+hourly_summary,all,CO,,mean,1230.7664541189351,1160.1827164041176,,std; n=400067
+hourly_summary,all,CO,,median,900.0,,,
+hourly_summary,all,O3,,mean,57.37227127961108,56.66160739844317,,std; n=407491
+hourly_summary,all,O3,,median,45.0,,,
+hourly_summary,all,TEMP,,mean,13.532319727977043,11.437549869857447,,std; n=420688
+hourly_summary,all,TEMP,,median,14.5,,,
+hourly_summary,all,PRES,,mean,1010.7526494681784,10.474546522792362,,std; n=420692
+hourly_summary,all,PRES,,median,1010.4,,,
+hourly_summary,all,DEWP,,mean,2.4820668506962744,13.797471206291478,,std; n=420688
+hourly_summary,all,DEWP,,median,3.0,,,
+hourly_summary,all,RAIN,,mean,0.0644395240268507,0.82070809906794,,std; n=420696
+hourly_summary,all,RAIN,,median,0.0,,,
+hourly_summary,all,WSPM,,mean,1.730002614565507,1.246647090148076,,std; n=420720
+hourly_summary,all,WSPM,,median,1.4,,,
+normality,urban,PM2.5,,shapiro_W_raw,0.837414689135158,,3.58704729930828e-36,n=1458
+normality,urban,PM2.5,,shapiro_W_log,0.9888104061374112,,3.828381539563177e-09,n=1458
+normality,urban,O3,,shapiro_W_raw,0.949797753082797,,6.772124532227769e-22,n=1456
+normality,urban,O3,,shapiro_W_log,0.9330942772455592,,4.937646735740575e-25,n=1456
+normality,suburban,PM2.5,,shapiro_W_raw,0.8400639233951389,,6.17145800853124e-36,n=1457
+normality,suburban,PM2.5,,shapiro_W_log,0.987699866174118,,9.163584062630231e-10,n=1457
+normality,suburban,O3,,shapiro_W_raw,0.9566019225549716,,2.2040845017937922e-20,n=1455
+normality,suburban,O3,,shapiro_W_log,0.9305354275120662,,1.885386973513498e-25,n=1455
+group_test,urban,PM2.5,ALL,mean_urban,83.55403718231757,70.23805156443636,,std
+group_test,suburban,PM2.5,ALL,mean_suburban,71.15132836415717,61.46611605061194,,std
+group_test,,PM2.5,ALL,mean_diff_urban_minus_suburban,12.402708818160406,0.8282637049855142,2.230160178349982e-137,"95% CI [10.880, 14.178]; Wilcoxon (greater); n=1457"
+group_test,,PM2.5,ALL,rel_diff_pct,17.43145082925582,,,
+group_test,,PM2.5,ALL,mannwhitney_U,1184854.0,,2.7341629758001842e-08,greater
+group_test,urban,PM2.5,DJF,mean_urban,100.23217836951882,93.46825482116476,,std
+group_test,suburban,PM2.5,DJF,mean_suburban,82.69294746924581,77.98272823748223,,std
+group_test,,PM2.5,DJF,mean_diff_urban_minus_suburban,17.539230900273026,2.3810278356304413,1.4757859460403421e-30,"95% CI [13.146, 22.423]; Wilcoxon (greater); n=358"
+group_test,,PM2.5,DJF,rel_diff_pct,21.21006861775729,,,
+group_test,,PM2.5,DJF,mannwhitney_U,70715.0,,0.0082702852124512,greater
+group_test,urban,PM2.5,MAM,mean_urban,79.26670120815751,57.35544301798302,,std
+group_test,suburban,PM2.5,MAM,mean_suburban,71.87922231015423,55.76613752207203,,std
+group_test,,PM2.5,MAM,mean_diff_urban_minus_suburban,7.387478898003287,0.7656110630214664,9.668964264752652e-31,"95% CI [5.922, 8.963]; Wilcoxon (greater); n=368"
+group_test,,PM2.5,MAM,rel_diff_pct,10.27762774912448,,,
+group_test,,PM2.5,MAM,mannwhitney_U,74052.0,,0.0139679914854598,greater
+group_test,urban,PM2.5,JJA,mean_urban,67.92489841519577,43.73364805676234,,std
+group_test,suburban,PM2.5,JJA,mean_suburban,58.162913253439655,42.01115465084944,,std
+group_test,,PM2.5,JJA,mean_diff_urban_minus_suburban,9.76198516175612,1.0626019188116118,2.838016605353537e-37,"95% CI [7.727, 11.840]; Wilcoxon (greater); n=368"
+group_test,,PM2.5,JJA,rel_diff_pct,16.78386555229644,,,
+group_test,,PM2.5,JJA,mannwhitney_U,77995.0,,0.0001816534981933,greater
+group_test,urban,PM2.5,SON,mean_urban,87.29642880703842,73.46185565994129,,std
+group_test,suburban,PM2.5,SON,mean_suburban,72.19808359554942,62.8610942035057,,std
+group_test,,PM2.5,SON,mean_diff_urban_minus_suburban,15.098345211489008,1.5279543887357296,4.619795813581601e-45,"95% CI [12.149, 18.135]; Wilcoxon (greater); n=363"
+group_test,,PM2.5,SON,rel_diff_pct,20.91239055051557,,,
+group_test,,PM2.5,SON,mannwhitney_U,74073.0,,0.00187790281918,greater
+group_test,urban,O3,ALL,mean_urban,55.47762085816452,37.59276504469079,,std
+group_test,suburban,O3,ALL,mean_suburban,60.64606815604994,37.595741798907234,,std
+group_test,,O3,ALL,mean_diff_urban_minus_suburban,-5.168447297885418,0.53282266923661,8.269223431128595e-72,"95% CI [-6.162, -4.079]; Wilcoxon (less); n=1455"
+group_test,,O3,ALL,rel_diff_pct,-8.52231225375791,,,
+group_test,,O3,ALL,mannwhitney_U,969670.0,,4.421020703565536e-05,less
+group_test,urban,O3,DJF,mean_urban,27.480147493233986,18.122028329602973,,std
+group_test,suburban,O3,DJF,mean_suburban,33.46025995531901,18.424344533560443,,std
+group_test,,O3,DJF,mean_diff_urban_minus_suburban,-5.980112462085024,0.5103567829861483,7.854930024270387e-39,"95% CI [-6.908, -4.880]; Wilcoxon (less); n=357"
+group_test,,O3,DJF,rel_diff_pct,-17.872283329748594,,,
+group_test,,O3,DJF,mannwhitney_U,51324.5,,3.404129117396664e-06,less
+group_test,urban,O3,MAM,mean_urban,69.08910776311573,29.955083101463565,,std
+group_test,suburban,O3,MAM,mean_suburban,75.14731758133595,30.853737706918483,,std
+group_test,,O3,MAM,mean_diff_urban_minus_suburban,-6.05820981822021,1.0243716425463096,5.828823141078481e-21,"95% CI [-8.013, -4.035]; Wilcoxon (less); n=367"
+group_test,,O3,MAM,rel_diff_pct,-8.061777869400444,,,
+group_test,,O3,MAM,mannwhitney_U,59221.0,,0.0023411359546022,less
+group_test,urban,O3,JJA,mean_urban,91.79855551865286,32.3757210061294,,std
+group_test,suburban,O3,JJA,mean_suburban,93.79588026673346,34.272478158873014,,std
+group_test,,O3,JJA,mean_diff_urban_minus_suburban,-1.9973247480805991,1.4382127664536994,0.000624063406459,"95% CI [-4.742, 0.849]; Wilcoxon (less); n=368"
+group_test,,O3,JJA,rel_diff_pct,-2.129437606855095,,,
+group_test,,O3,JJA,mannwhitney_U,66416.0,,0.3266411831520951,less
+group_test,urban,O3,SON,mean_urban,32.429627310239994,23.426891795447748,,std
+group_test,suburban,O3,SON,mean_suburban,39.11506025480873,25.807325176108996,,std
+group_test,,O3,SON,mean_diff_urban_minus_suburban,-6.685432944568741,0.7809730238799915,4.5571619331401035e-33,"95% CI [-8.338, -5.259]; Wilcoxon (less); n=363"
+group_test,,O3,SON,rel_diff_pct,-17.091710714536983,,,
+group_test,,O3,SON,mannwhitney_U,55207.0,,7.875955329879384e-05,less
+group_test,urban,NO2,ALL,mean_urban,57.41149868770014,26.46607488718405,,std
+group_test,suburban,NO2,ALL,mean_suburban,36.862000115070046,20.775345351617823,,std
+group_test,,NO2,ALL,mean_diff_urban_minus_suburban,20.549498572630096,0.4885111428401128,3.856497089082169e-238,"95% CI [19.629, 21.528]; Wilcoxon (greater); n=1456"
+group_test,,NO2,ALL,rel_diff_pct,55.74710679963614,,,
+group_test,,NO2,ALL,mannwhitney_U,1594439.0,,4.910276739636787e-123,greater
+group_test,urban,NO2,DJF,mean_urban,66.29818615216068,33.35750315345026,,std
+group_test,suburban,NO2,DJF,mean_suburban,46.86486092160963,25.8325591610876,,std
+group_test,,NO2,DJF,mean_diff_urban_minus_suburban,19.433325230551056,0.948903905987064,1.8346595899226162e-59,"95% CI [17.567, 21.241]; Wilcoxon (greater); n=358"
+group_test,,NO2,DJF,rel_diff_pct,41.46672975954623,,,
+group_test,,NO2,DJF,mannwhitney_U,85978.5,,1.2615229500193617e-15,greater
+group_test,urban,NO2,MAM,mean_urban,56.09625772642535,23.761716815364803,,std
+group_test,suburban,NO2,MAM,mean_suburban,37.55163724405225,18.06000026755253,,std
+group_test,,NO2,MAM,mean_diff_urban_minus_suburban,18.544620482373105,0.8491800899116343,4.595576976466371e-62,"95% CI [17.004, 20.286]; Wilcoxon (greater); n=368"
+group_test,,NO2,MAM,rel_diff_pct,49.384319415554536,,,
+group_test,,NO2,MAM,mannwhitney_U,100714.0,,1.273474159731816e-30,greater
+group_test,urban,NO2,JJA,mean_urban,44.000218371252885,11.841654980017475,,std
+group_test,suburban,NO2,JJA,mean_suburban,23.08170173842635,6.549986122485383,,std
+group_test,,NO2,JJA,mean_diff_urban_minus_suburban,20.918516632826535,0.7853245262735546,3.941629120737483e-62,"95% CI [19.245, 22.370]; Wilcoxon (greater); n=367"
+group_test,,NO2,JJA,rel_diff_pct,90.62813855705213,,,
+group_test,,NO2,JJA,mannwhitney_U,128394.0,,1.4843808512840614e-100,greater
+group_test,urban,NO2,SON,mean_urban,63.53963763427972,26.53200972846609,,std
+group_test,suburban,NO2,SON,mean_suburban,40.2299308919891,19.983197091421985,,std
+group_test,,NO2,SON,mean_diff_urban_minus_suburban,23.309706742290626,1.255413812222828,4.100106376975204e-61,"95% CI [20.800, 25.696]; Wilcoxon (greater); n=363"
+group_test,,NO2,SON,rel_diff_pct,57.94120503182926,,,
+group_test,,NO2,SON,mannwhitney_U,101184.5,,4.048686093338341e-36,greater
+group_test,urban,OX_ppb,ALL,mean_urban,58.7191984557133,17.505642290630536,,std
+group_test,suburban,OX_ppb,ALL,mean_suburban,50.454746714488834,16.780400765221284,,std
+group_test,,OX_ppb,ALL,mean_diff_urban_minus_suburban,8.26445174122446,0.2948017081659848,1.0731562317533886e-221,"95% CI [7.716, 8.860]; Wilcoxon (two-sided); n=1454"
+group_test,,OX_ppb,ALL,rel_diff_pct,16.379929103580654,,,
+group_test,,OX_ppb,ALL,mannwhitney_U,1368087.0,,5.930410828192154e-43,two-sided
+group_test,urban,OX_ppb,DJF,mean_urban,49.07665775798246,11.319870836276404,,std
+group_test,suburban,OX_ppb,DJF,mean_suburban,41.96170421031891,7.524410859366675,,std
+group_test,,OX_ppb,DJF,mean_diff_urban_minus_suburban,7.114953547663551,0.4665934747919676,1.9633354976735272e-57,"95% CI [6.241, 8.074]; Wilcoxon (two-sided); n=357"
+group_test,,OX_ppb,DJF,rel_diff_pct,16.95582598838751,,,
+group_test,,OX_ppb,DJF,mannwhitney_U,90209.0,,7.2089272719573485e-22,two-sided
+group_test,urban,OX_ppb,MAM,mean_urban,65.06037039127192,16.49007963393697,,std
+group_test,suburban,OX_ppb,MAM,mean_suburban,58.36819845030209,16.336233943013447,,std
+group_test,,OX_ppb,MAM,mean_diff_urban_minus_suburban,6.692171940969836,0.4047595836653112,1.1180875568374544e-56,"95% CI [5.961, 7.530]; Wilcoxon (two-sided); n=367"
+group_test,,OX_ppb,MAM,rel_diff_pct,11.465442002065426,,,
+group_test,,OX_ppb,MAM,mannwhitney_U,86362.0,,3.568024445352941e-11,two-sided
+group_test,urban,OX_ppb,JJA,mean_urban,70.09343799607551,16.362880090011384,,std
+group_test,suburban,OX_ppb,JJA,mean_suburban,60.017999021361256,18.41789368913551,,std
+group_test,,OX_ppb,JJA,mean_diff_urban_minus_suburban,10.075438974714242,0.7290381623837325,2.8907110234717747e-55,"95% CI [8.628, 11.511]; Wilcoxon (two-sided); n=367"
+group_test,,OX_ppb,JJA,rel_diff_pct,16.787362356296235,,,
+group_test,,OX_ppb,JJA,mannwhitney_U,88537.0,,1.603944875169799e-13,two-sided
+group_test,urban,OX_ppb,SON,mean_urban,50.29173569380407,14.951207671791408,,std
+group_test,suburban,OX_ppb,SON,mean_suburban,41.138123547334594,12.139539230868165,,std
+group_test,,OX_ppb,SON,mean_diff_urban_minus_suburban,9.15361214646948,0.5434659137954322,4.286432864868865e-60,"95% CI [8.027, 10.146]; Wilcoxon (two-sided); n=363"
+group_test,,OX_ppb,SON,rel_diff_pct,22.25092288406664,,,
+group_test,,OX_ppb,SON,mannwhitney_U,90475.0,,3.2286224647972467e-18,two-sided
+seasonal_fit_daily,urban,PM2.5,,c0,90.5682901526748,3.661939395068397,,
+seasonal_fit_daily,urban,PM2.5,,trend_per_year,-3.4219031827161808,1.595393809151346,,
+seasonal_fit_daily,urban,PM2.5,,amplitude,21.62431971780404,2.588907032030839,,
+seasonal_fit_daily,urban,PM2.5,,phase,2.6102370679045395,0.1187280796277619,,
+seasonal_fit_daily,urban,PM2.5,,peak_doy,364,6.901822716335905,,peak 30 Dec
+seasonal_fit_daily,urban,PM2.5,,r2,0.0461645317982388,,,
+seasonal_fit_daily,urban,PM2.5,,rmse,68.8399204584377,,,
+seasonal_fit_monthly,urban,PM2.5,,c0,91.05330760043488,6.494854358197228,,
+seasonal_fit_monthly,urban,PM2.5,,trend_per_year,-3.6733605432993177,2.826824625195425,,
+seasonal_fit_monthly,urban,PM2.5,,amplitude,21.92437778556421,4.602688210783075,,
+seasonal_fit_monthly,urban,PM2.5,,phase,2.6066517378353997,0.2072051339637352,,
+seasonal_fit_monthly,urban,PM2.5,,peak_doy,365,12.04511270641268,,peak 31 Dec
+seasonal_fit_monthly,urban,PM2.5,,r2,0.3428961122594983,,,
+seasonal_fit_monthly,urban,PM2.5,,rmse,21.23556583558492,,,
+seasonal_fit_daily,urban,O3,,c0,48.42583934630073,1.2500242616404749,,
+seasonal_fit_daily,urban,O3,,trend_per_year,3.5039002621366167,0.5442909212173437,,
+seasonal_fit_daily,urban,O3,,amplitude,42.11485586914094,0.8855794897198948,,
+seasonal_fit_daily,urban,O3,,phase,-0.3003106569164466,0.020748114138907,,
+seasonal_fit_daily,urban,O3,,peak_doy,168,1.2061157388715544,,peak 17 Jun
+seasonal_fit_daily,urban,O3,,r2,0.6096634837785115,,,
+seasonal_fit_daily,urban,O3,,rmse,23.472782453060912,,,
+seasonal_fit_monthly,urban,O3,,c0,48.305597638417815,2.450800244524886,,
+seasonal_fit_monthly,urban,O3,,trend_per_year,3.52239544715928,1.0666878997169071,,
+seasonal_fit_monthly,urban,O3,,amplitude,41.52267967141105,1.7433726489970325,,
+seasonal_fit_monthly,urban,O3,,phase,-0.2825680658998899,0.0411229484861008,,
+seasonal_fit_monthly,urban,O3,,peak_doy,167,2.3905322221493743,,peak 16 Jun
+seasonal_fit_monthly,urban,O3,,r2,0.9281947482443528,,,
+seasonal_fit_monthly,urban,O3,,rmse,8.013133008680448,,,
+seasonal_fit_daily,suburban,PM2.5,,c0,78.57105569103896,3.212688447945584,,
+seasonal_fit_daily,suburban,PM2.5,,trend_per_year,-3.705347930468989,1.3992742272675642,,
+seasonal_fit_daily,suburban,PM2.5,,amplitude,15.98862568247981,2.263529352831521,,
+seasonal_fit_daily,suburban,PM2.5,,phase,2.409102911588952,0.1413053712382476,,
+seasonal_fit_daily,suburban,PM2.5,,peak_doy,11,8.214270998150395,,peak 11 Jan
+seasonal_fit_daily,suburban,PM2.5,,r2,0.0349873303449795,,,
+seasonal_fit_daily,suburban,PM2.5,,rmse,60.3605503382437,,,
+seasonal_fit_monthly,suburban,PM2.5,,c0,79.15402761866021,5.837334707206443,,
+seasonal_fit_monthly,suburban,PM2.5,,trend_per_year,-3.97961144454964,2.5406453723429907,,
+seasonal_fit_monthly,suburban,PM2.5,,amplitude,16.590451356517395,4.119166579328325,,
+seasonal_fit_monthly,suburban,PM2.5,,phase,2.4055613345055464,0.2471695475193049,,
+seasonal_fit_monthly,suburban,PM2.5,,peak_doy,11,14.368297737179216,,peak 11 Jan
+seasonal_fit_monthly,suburban,PM2.5,,r2,0.2816115848688253,,,
+seasonal_fit_monthly,suburban,PM2.5,,rmse,19.08574136965548,,,
+seasonal_fit_daily,suburban,O3,,c0,59.048532664534456,1.3407370481188827,,
+seasonal_fit_daily,suburban,O3,,trend_per_year,0.7716582022938888,0.583607414264856,,
+seasonal_fit_daily,suburban,O3,,amplitude,39.65273729413276,0.9497791010066234,,
+seasonal_fit_daily,suburban,O3,,phase,-0.288358481025678,0.0236209204838864,,
+seasonal_fit_daily,suburban,O3,,peak_doy,168,1.3731158297816133,,peak 17 Jun
+seasonal_fit_daily,suburban,O3,,r2,0.5519273202104755,,,
+seasonal_fit_daily,suburban,O3,,rmse,25.157275001030182,,,
+seasonal_fit_monthly,suburban,O3,,c0,58.89638595503726,2.645808510760486,,
+seasonal_fit_monthly,suburban,O3,,trend_per_year,0.8080002875606026,1.151563368727612,,
+seasonal_fit_monthly,suburban,O3,,amplitude,39.00833544707911,1.8822992362111253,,
+seasonal_fit_monthly,suburban,O3,,phase,-0.2716246425158752,0.0472511911067903,,
+seasonal_fit_monthly,suburban,O3,,peak_doy,167,2.7467751957012103,,peak 16 Jun
+seasonal_fit_monthly,suburban,O3,,r2,0.909130780024015,,,
+seasonal_fit_monthly,suburban,O3,,rmse,8.650731721630818,,,
+correlation,urban,PM2.5,ALL,spearman_TEMP,-0.0646213219268608,,0.0135889709176548,n=1458
+correlation,urban,PM2.5,ALL,spearman_WSPM,-0.4932485259915786,,3.056591525869642e-90,n=1458
+correlation,urban,PM2.5,ALL,spearman_DEWP,0.1740571427925397,,2.2074789185688463e-11,n=1458
+correlation,urban,PM2.5,ALL,spearman_PRES,-0.0464424410588506,,0.0762646819103686,n=1458
+correlation,urban,PM2.5,ALL,spearman_RAIN,0.0219716631481947,,0.4018383792115689,n=1458
+correlation,urban,O3,ALL,spearman_TEMP,0.7390954765107277,,8.889865236941976e-252,n=1456
+correlation,urban,O3,ALL,spearman_WSPM,0.3392911138904181,,1.4901865228630982e-40,n=1456
+correlation,urban,O3,ALL,spearman_DEWP,0.5266741499850259,,1.0552321496165912e-104,n=1456
+correlation,urban,O3,ALL,spearman_PRES,-0.6526660240263078,,1.7755041186356067e-177,n=1456
+correlation,urban,O3,ALL,spearman_RAIN,0.1053884165324031,,5.5982076669020105e-05,n=1456
+correlation,urban,NO2,ALL,spearman_TEMP,-0.2734314066838994,,2.1302532713801255e-26,n=1457
+correlation,urban,NO2,ALL,spearman_WSPM,-0.6170681151151923,,1.2600230326226184e-153,n=1457
+correlation,urban,NO2,ALL,spearman_DEWP,-0.087375053757821,,0.0008417484825131,n=1457
+correlation,urban,NO2,ALL,spearman_PRES,0.1725401027748215,,3.354557779022757e-11,n=1457
+correlation,urban,NO2,ALL,spearman_RAIN,-0.1654795427439647,,2.0855721212386926e-10,n=1457
+correlation,urban,PM2.5,DJF,spearman_TEMP,0.0485084328634314,,0.359437291965534,n=359
+correlation,urban,PM2.5,DJF,spearman_WSPM,-0.7327109578588331,,1.224843416830849e-61,n=359
+correlation,urban,PM2.5,DJF,spearman_DEWP,0.759991544897631,,8.66341678601339e-69,n=359
+correlation,urban,PM2.5,DJF,spearman_PRES,-0.3191734124862453,,6.054765398197034e-10,n=359
+correlation,urban,PM2.5,DJF,spearman_RAIN,0.1478404863225006,,0.0050028840544786,n=359
+correlation,urban,O3,DJF,spearman_TEMP,0.1804860235456583,,0.0006008442848815,n=358
+correlation,urban,O3,DJF,spearman_WSPM,0.8426469096889562,,9.82353118530591e-98,n=358
+correlation,urban,O3,DJF,spearman_DEWP,-0.6144761413816843,,1.5211861698030222e-38,n=358
+correlation,urban,O3,DJF,spearman_PRES,0.1374744468705776,,0.0092030283920866,n=358
+correlation,urban,O3,DJF,spearman_RAIN,-0.0252377416728187,,0.6341268900736695,n=358
+correlation,urban,NO2,DJF,spearman_TEMP,-0.0134582484831584,,0.7996786906329981,n=358
+correlation,urban,NO2,DJF,spearman_WSPM,-0.8550192567635537,,1.4884885425749553e-103,n=358
+correlation,urban,NO2,DJF,spearman_DEWP,0.6750851977920675,,5.870206806991046e-49,n=358
+correlation,urban,NO2,DJF,spearman_PRES,-0.2460563425866752,,2.453436750937277e-06,n=358
+correlation,urban,NO2,DJF,spearman_RAIN,-0.0262625448463182,,0.6204178132062521,n=358
+correlation,urban,PM2.5,JJA,spearman_TEMP,0.0951442840385492,,0.0682863946894132,n=368
+correlation,urban,PM2.5,JJA,spearman_WSPM,-0.1832065434203807,,0.0004116527565754,n=368
+correlation,urban,PM2.5,JJA,spearman_DEWP,0.5773531072871557,,4.276033087111386e-34,n=368
+correlation,urban,PM2.5,JJA,spearman_PRES,-0.0897302142411895,,0.0856258674609666,n=368
+correlation,urban,PM2.5,JJA,spearman_RAIN,0.1265855673051959,,0.0151049506820042,n=368
+correlation,urban,O3,JJA,spearman_TEMP,0.4743079458703285,,4.845710997494759e-22,n=368
+correlation,urban,O3,JJA,spearman_WSPM,0.3194254419615727,,3.567675681687402e-10,n=368
+correlation,urban,O3,JJA,spearman_DEWP,0.0650608808018018,,0.2130738146515118,n=368
+correlation,urban,O3,JJA,spearman_PRES,0.0055227925354171,,0.9159109105854776,n=368
+correlation,urban,O3,JJA,spearman_RAIN,-0.2753365445500731,,7.961088923745996e-08,n=368
+correlation,urban,NO2,JJA,spearman_TEMP,-0.0614592430107429,,0.2395574069340864,n=368
+correlation,urban,NO2,JJA,spearman_WSPM,-0.4466117709612686,,1.9241902487140013e-19,n=368
+correlation,urban,NO2,JJA,spearman_DEWP,-0.0243170447764303,,0.6419575503526569,n=368
+correlation,urban,NO2,JJA,spearman_PRES,-0.1185163442609716,,0.0229766699803705,n=368
+correlation,urban,NO2,JJA,spearman_RAIN,-0.0431076089475145,,0.4096456717212718,n=368
+correlation,suburban,PM2.5,ALL,spearman_TEMP,-0.047287711812158,,0.0711586121196781,n=1457
+correlation,suburban,PM2.5,ALL,spearman_WSPM,-0.4805691599365965,,4.688069205351769e-85,n=1457
+correlation,suburban,PM2.5,ALL,spearman_DEWP,0.1731967373153303,,2.819141972209861e-11,n=1457
+correlation,suburban,PM2.5,ALL,spearman_PRES,-0.0371442407308033,,0.1564558329313018,n=1457
+correlation,suburban,PM2.5,ALL,spearman_RAIN,0.0237607357898895,,0.3647703535550809,n=1457
+correlation,suburban,O3,ALL,spearman_TEMP,0.7123354668743337,,1.124530406733438e-225,n=1455
+correlation,suburban,O3,ALL,spearman_WSPM,0.3371096609597491,,5.350521349123055e-40,n=1455
+correlation,suburban,O3,ALL,spearman_DEWP,0.4978131117382033,,5.9077560634533396e-92,n=1455
+correlation,suburban,O3,ALL,spearman_PRES,-0.6349739139882684,,4.586348054688633e-165,n=1455
+correlation,suburban,O3,ALL,spearman_RAIN,0.08466099585746,,0.0012276488812749,n=1455
+correlation,suburban,NO2,ALL,spearman_TEMP,-0.4193941649983794,,4.142300461017554e-63,n=1456
+correlation,suburban,NO2,ALL,spearman_WSPM,-0.471966808204012,,1.208382768304564e-81,n=1456
+correlation,suburban,NO2,ALL,spearman_DEWP,-0.2490423733097405,,5.05747365967052e-22,n=1456
+correlation,suburban,NO2,ALL,spearman_PRES,0.3243154880403344,,5.233183131032086e-37,n=1456
+correlation,suburban,NO2,ALL,spearman_RAIN,-0.2312129379424698,,4.024076088516709e-19,n=1456
+correlation,suburban,PM2.5,DJF,spearman_TEMP,0.1244261844035153,,0.0185137455919851,n=358
+correlation,suburban,PM2.5,DJF,spearman_WSPM,-0.7369206288203314,,1.6359093946084299e-62,n=358
+correlation,suburban,PM2.5,DJF,spearman_DEWP,0.746892383115991,,4.606795232097981e-65,n=358
+correlation,suburban,PM2.5,DJF,spearman_PRES,-0.2945238740522096,,1.3498437065420866e-08,n=358
+correlation,suburban,PM2.5,DJF,spearman_RAIN,0.1734029396036862,,0.0009861278631832,n=358
+correlation,suburban,O3,DJF,spearman_TEMP,0.1116282222410397,,0.0350007453151322,n=357
+correlation,suburban,O3,DJF,spearman_WSPM,0.8177756484956913,,3.4619728561652382e-87,n=357
+correlation,suburban,O3,DJF,spearman_DEWP,-0.6038360943541261,,7.624278439652495e-37,n=357
+correlation,suburban,O3,DJF,spearman_PRES,0.1277610620011685,,0.0157173101905422,n=357
+correlation,suburban,O3,DJF,spearman_RAIN,-0.1353010418405612,,0.0104897999762487,n=357
+correlation,suburban,NO2,DJF,spearman_TEMP,0.0409496097649083,,0.43986728283116,n=358
+correlation,suburban,NO2,DJF,spearman_WSPM,-0.8217842103218554,,5.590428714892663e-89,n=358
+correlation,suburban,NO2,DJF,spearman_DEWP,0.6885151983602599,,1.3010903787384026e-51,n=358
+correlation,suburban,NO2,DJF,spearman_PRES,-0.222152740168001,,2.217857559422774e-05,n=358
+correlation,suburban,NO2,DJF,spearman_RAIN,0.0866274644427247,,0.1017530060317252,n=358
+correlation,suburban,PM2.5,JJA,spearman_TEMP,0.1274816577052095,,0.014397295945926,n=368
+correlation,suburban,PM2.5,JJA,spearman_WSPM,-0.169126656392255,,0.0011264939747954,n=368
+correlation,suburban,PM2.5,JJA,spearman_DEWP,0.5413173208600143,,2.1118042908406778e-29,n=368
+correlation,suburban,PM2.5,JJA,spearman_PRES,-0.0364383802435368,,0.4858887126753753,n=368
+correlation,suburban,PM2.5,JJA,spearman_RAIN,0.136040667522266,,0.0089753279137065,n=368
+correlation,suburban,O3,JJA,spearman_TEMP,0.4243600800704122,,1.6106036129324394e-17,n=368
+correlation,suburban,O3,JJA,spearman_WSPM,0.3106876466162833,,1.1211168989252215e-09,n=368
+correlation,suburban,O3,JJA,spearman_DEWP,0.0045422897797396,,0.93079850845072,n=368
+correlation,suburban,O3,JJA,spearman_PRES,0.0134704777297077,,0.7967610676055012,n=368
+correlation,suburban,O3,JJA,spearman_RAIN,-0.2494979002674954,,1.2548257980454713e-06,n=368
+correlation,suburban,NO2,JJA,spearman_TEMP,0.0213396682103707,,0.6836693983213454,n=367
+correlation,suburban,NO2,JJA,spearman_WSPM,-0.0862731631693725,,0.0989028664788547,n=367
+correlation,suburban,NO2,JJA,spearman_DEWP,0.0091282127161725,,0.8616466082869482,n=367
+correlation,suburban,NO2,JJA,spearman_PRES,0.0314151524086019,,0.5485576909380658,n=367
+correlation,suburban,NO2,JJA,spearman_RAIN,-0.0798440078472352,,0.1268078515912871,n=367

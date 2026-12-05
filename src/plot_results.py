@@ -135,6 +135,34 @@ def tab_normality(norm, tab_dir): # write Table 1: Shapiro-Wilk W and p for raw 
             lines.append(f"{tex} & {g} & {s.loc['raw', 'W']:.3f} & {fmt_p(s.loc['raw', 'p_value'])} & {s.loc['log', 'W']:.3f} & {fmt_p(s.loc['log', 'p_value'])} \\\\")
     write_tex(tab_dir/"tab_normality.tex", lines+[r"\bottomrule", r"\end{tabular}"])
 
+def build_metrics(overview, summary, norm, tests, params, corr): # consolidate all paper metrics into one long CSV
+    rows=[]
+    def add(cat, metric, val, g="", v="", s="", unc=np.nan, p=np.nan, note=""): # append one normalized metric record
+        rows.append({"category": cat, "group": g, "variable": v, "season": s, "metric": metric, "value": val, "uncertainty": unc, "p_value": p, "note": note})
+    for _, r in overview.iterrows():
+        add("dataset", r["quantity"], r["value"])
+    for _, r in summary[summary["level"].isin(["group", "all"])].iterrows():
+        add("hourly_summary", "mean", r["mean"], r["name"], r["variable"], unc=r["std"], note=f"std; n={r['n']}")
+        add("hourly_summary", "median", r["median"], r["name"], r["variable"])
+    for _, r in norm.iterrows():
+        add("normality", f"shapiro_W_{r['transform']}", r["W"], r["group"], r["variable"], p=r["p_value"], note=f"n={r['n']}")
+    for _, r in tests.iterrows():
+        add("group_test", "mean_urban", r["mean_urban"], "urban", r["variable"], r["season"], unc=r["std_urban"], note="std")
+        add("group_test", "mean_suburban", r["mean_suburban"], "suburban", r["variable"], r["season"], unc=r["std_suburban"], note="std")
+        add("group_test", "mean_diff_urban_minus_suburban", r["mean_diff"], "", r["variable"], r["season"], unc=r["diff_se_boot"], p=r["wilcoxon_p"], note=f"95% CI [{r['diff_ci_low']:.3f}, {r['diff_ci_high']:.3f}]; Wilcoxon ({r['alternative']}); n={r['n_days']}")
+        add("group_test", "rel_diff_pct", r["rel_diff_pct"], "", r["variable"], r["season"])
+        add("group_test", "mannwhitney_U", r["mannwhitney_U"], "", r["variable"], r["season"], p=r["mannwhitney_p"], note=r["alternative"])
+    for _, r in params.iterrows():
+        cat="seasonal_fit_daily" if r["level"]=="group" else "seasonal_fit_monthly"
+        for m in ("c0", "trend_per_year", "amplitude", "phase", "peak_doy"):
+            add(cat, m, r[m], r["group"], r["variable"], unc=r[f"{m}_err"], note=f"peak {r['peak_date']}" if m=="peak_doy" else "")
+        add(cat, "r2", r["r2"], r["group"], r["variable"])
+        add(cat, "rmse", r["rmse"], r["group"], r["variable"])
+    for _, r in corr.iterrows():
+        add("correlation", f"spearman_{r['driver']}", r["spearman_r"], r["group"], r["pollutant"], r["season"], p=r["spearman_p"], note=f"n={r['n']}")
+    return pd.DataFrame(rows)
+
+
 def main(argv=None): # CLI entry point: render all 4 figures and 3 LaTeX tables
     p=argparse.ArgumentParser(description="Generate figures and LaTeX tables.")
     p.add_argument("--results-dir", type=Path, default=cfg.RESULTS_DIR)
@@ -143,6 +171,8 @@ def main(argv=None): # CLI entry point: render all 4 figures and 3 LaTeX tables
     figs.mkdir(parents=True, exist_ok=True)
     st_daily=pd.read_csv(inter/"daily_station_means.csv", parse_dates=["date"])
     curves=pd.read_csv(inter/"seasonal_fit_curves.csv", parse_dates=["date"])
+    overview=pd.read_csv(tabs/"dataset_overview.csv")
+    summary=pd.read_csv(tabs/"summary_statistics.csv")
     norm=pd.read_csv(tabs/"normality_tests.csv")
     tests=pd.read_csv(tabs/"group_comparison_tests.csv")
     params=pd.read_csv(tabs/"seasonal_fit_params.csv")
@@ -154,7 +184,8 @@ def main(argv=None): # CLI entry point: render all 4 figures and 3 LaTeX tables
     tab_comparison(tests, tabs)
     tab_seasonal(params, tabs)
     tab_normality(norm, tabs)
-    print(f"[plot] wrote 4 figures to {figs} and 3 LaTeX tables")
+    build_metrics(overview, summary, norm, tests, params, corr).to_csv(args.results_dir/"metrics_summary.csv", index=False)
+    print(f"[plot] wrote 4 figures to {figs}, 3 LaTeX tables, and metrics_summary.csv")
 
 if __name__=="__main__":
     main()    
