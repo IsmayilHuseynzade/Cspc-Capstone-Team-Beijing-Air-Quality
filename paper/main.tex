@@ -24,6 +24,24 @@
 
 \maketitle
 
+\section{Data}
+\label{sec:data}
+We use the \emph{Beijing Multi-Site Air-Quality Data Set} (PRSA) from the UCI Machine Learning Repository~\cite{dataset,zhang2017} at \url{https://archive.ics.uci.edu/dataset/501/beijing+multi+site+air+quality+data} (also linked in \texttt{README.md}). It comprises 12 CSV files from state-controlled air-quality stations paired with China Meteorological Administration records. Each file covers four years of hourly observations from 1~March 2013 00:00 to 28~February 2017 23:00 ($35{,}064$ rows per station), totalling $12 \times 35{,}064 = 420{,}768$ hourly rows. Following the Beijing monitoring network classification~\cite{zhang2017}, we group the 12 stations into:
+\begin{itemize}
+  \item \textbf{Urban core ($n = 8$):} \emph{Aotizhongxin}, \emph{Dongsi}, \emph{Guanyuan}, \emph{Gucheng}, \emph{Nongzhanguan}, \emph{Tiantan}, \emph{Wanliu}, and \emph{Wanshouxigong} (280,512 hourly rows).
+  \item \textbf{Suburban/background ($n = 4$):} \emph{Changping}, \emph{Dingling} (official northern background control site), \emph{Huairou}, and \emph{Shunyi} (140,256 hourly rows).
+\end{itemize}
+
+Each record has 18 columns: index (\texttt{No}), timestamp (\texttt{year}, \texttt{month}, \texttt{day}, \texttt{hour}), six pollutants in $\mu\text{g}\,\text{m}^{-3}$ (\texttt{PM2.5}, \texttt{PM10}, \texttt{SO2}, \texttt{NO2}, \texttt{CO}, \texttt{O3}), five meteorological variables---temperature (\texttt{TEMP}, $^\circ\text{C}$), pressure (\texttt{PRES}, $\text{hPa}$), dew point (\texttt{DEWP}, $^\circ\text{C}$), hourly rainfall (\texttt{RAIN}, $\text{mm}$), and wind speed (\texttt{WSPM}, $\text{m}\,\text{s}^{-1}$)---wind direction (\texttt{wd}), and \texttt{station}. Missing values are denoted by \texttt{NA}: 38,600 rows ($9.17\%$) have at least one \texttt{NA} ($1.56\%$ of numeric cells). Meteorological missingness is $0.08\%$--$0.10\%$, while pollutant missingness is $1.53\%$ (\texttt{PM10}), $2.08\%$ (\texttt{PM2.5}, 8,739 values; $1.09\%$ at Wanliu to $2.72\%$ at Huairou), $2.88\%$ (\texttt{NO2}, 12,116 values), $3.16\%$ (\texttt{O3}, 13,277 values; $6.01\%$ at Wanliu), and $4.92\%$ (\texttt{CO}).
+
+Our cleaning script (\texttt{src/clean\_data.py}) applies four rules: (1)~\texttt{NA} tokens become \texttt{NaN} and non-physical negative pollutant, \texttt{RAIN}, or \texttt{WSPM} values are screened ($0$ found); (2)~pollutants are never imputed, while interior meteorological gaps $\le 3\;\text{h}$ are linearly interpolated in time (1,546 values filled); (3)~to avoid diurnal autocorrelation inflating test significance, hourly data are aggregated to calendar-day station means ($\text{RAIN}$ summed to $\text{mm}\,\text{d}^{-1}$) when $\ge 18/24$ hours are valid, and daily group means ($1{,}461\;\text{days}$) require $\ge 50\%$ of stations in the group; and (4)~to separate $\text{NO}$ titration from photochemical oxidant production~\cite{clapp2001}, daily $\text{O}_3$ and $\text{NO}_2$ are converted to ppb at $25\,^\circ\text{C}$, $1013.25\;\text{hPa}$ ($1\;\text{ppb} = M / 24.45\;\mu\text{g}\,\text{m}^{-3}$, $M_{\text{O}_3} = 48.00$, $M_{\text{NO}_2} = 46.01\;\text{g}\,\text{mol}^{-1}$) to form total oxidant $\text{O}_x = [\text{O}_3]_{\text{ppb}} + [\text{NO}_2]_{\text{ppb}}$.
+
+\section{Methods}
+\label{sec:methods}
+
+\paragraph{Normality and Hypothesis Testing.}
+In \texttt{src/analyze\_data.py}, we test daily group-mean $\text{PM}_{2.5}$ and $\text{O}_3$ (raw and natural-log transformed) for normality using \texttt{scipy.stats.shapiro} ($W$, $p$). To compare urban and suburban distributions across the full record (\texttt{ALL}) and by season (\texttt{DJF}, \texttt{MAM}, \texttt{JJA}, \texttt{SON}), we apply two non-parametric tests in \texttt{scipy.stats}: (i)~\texttt{mannwhitneyu} and (ii)~the paired signed-rank test (\texttt{wilcoxon}) on daily differences $\Delta_t = C_{\text{urban}}(t) - C_{\text{suburban}}(t)$ with directional alternatives from H1--H2 (\texttt{"greater"} for $\text{PM}_{2.5}$ and $\text{NO}_2$, \texttt{"less"} for $\text{O}_3$, \texttt{"two-sided"} for $\text{O}_x$). To account for synoptic autocorrelation in $\Delta_t$, we compute $95\%$ confidence intervals via a vectorised moving-block bootstrap ($B = 5{,}000$ resamples of $L = 7$-day contiguous blocks, seeded via \texttt{numpy.random.\allowbreak default\_rng} with seed \texttt{20130301}).
+
 \section{Results}
 \label{sec:results}
 
@@ -109,5 +127,25 @@ Figure~\ref{fig:correlations} shows Spearman correlations ($\rho$) across all se
   \item \textbf{Winter stagnation controls $\text{PM}_{2.5}$ and $\text{NO}_2$:} Year-round, $\text{PM}_{2.5}$ correlates negatively with wind speed (\texttt{WSPM}: $\rho = -0.49$ urban, $-0.48$ suburban; $p < 10^{-80}$). In winter (\texttt{DJF}), this coupling sharpens to $\rho = -0.73$ (urban) and $-0.74$ (suburban) with \texttt{WSPM}, and $\rho = +0.76$ and $+0.75$ with dew point (\texttt{DEWP}), while winter $\text{NO}_2$ reaches $\rho = -0.86$ and $-0.82$ with \texttt{WSPM}. In summer (\texttt{JJA}), $\text{PM}_{2.5}$ remains coupled to humidity (\texttt{DEWP}: $\rho = +0.58$ urban, $+0.54$ suburban) while wind sensitivity weakens ($\rho = -0.18$).
   \item \textbf{Temperature and ventilation drive $\text{O}_3$:} Year-round, $\text{O}_3$ correlates strongly with \texttt{TEMP} ($\rho = +0.74$ urban, $+0.71$ suburban), \texttt{DEWP} ($\rho = +0.53, +0.50$), and negatively with \texttt{PRES} ($\rho = -0.65, -0.63$). Within winter (\texttt{DJF}), $\text{O}_3$ is governed by wind ventilation (\texttt{WSPM}: $\rho = +0.84$ urban, $+0.82$ suburban) and negatively by \texttt{DEWP} ($\rho = -0.61, -0.60$). Within summer (\texttt{JJA}), $\text{O}_3$ increases with \texttt{TEMP} ($\rho = +0.47, +0.42$) and decreases with rainfall (\texttt{RAIN}: $\rho = -0.28, -0.25$).
 \end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{dataset}
+Song Xi Chen. 2017.
+\textit{Beijing Multi-Site Air-Quality Data Set}.
+UCI Machine Learning Repository.
+\url{https://archive.ics.uci.edu/dataset/501/beijing+multi+site+air+quality+data}
+
+\bibitem{scipy}
+Pauli Virtanen et al. 2020.
+SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python.
+\textit{Nature Methods} 17 (2020), 261--272.
+
+\bibitem{numpy}
+Charles R. Harris et al. 2020.
+Array Programming with NumPy.
+\textit{Nature} 585 (2020), 357--362.
+
+\end{thebibliography}
 
 \end{document}
