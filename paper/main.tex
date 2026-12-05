@@ -38,9 +38,18 @@ Our cleaning script (\texttt{src/clean\_data.py}) applies four rules: (1)~\textt
 
 \section{Methods}
 \label{sec:methods}
+All analyses use Python~3.11.9, NumPy~1.26.4~\cite{numpy}, SciPy~1.13.1~\cite{scipy}, pandas~2.2.2, and Matplotlib~3.8.4, with exact versions pinned in \texttt{environment.yml} and automated via Snakemake~8.16.0~\cite{snakemake}.
 
 \paragraph{Normality and Hypothesis Testing.}
 In \texttt{src/analyze\_data.py}, we test daily group-mean $\text{PM}_{2.5}$ and $\text{O}_3$ (raw and natural-log transformed) for normality using \texttt{scipy.stats.shapiro} ($W$, $p$). To compare urban and suburban distributions across the full record (\texttt{ALL}) and by season (\texttt{DJF}, \texttt{MAM}, \texttt{JJA}, \texttt{SON}), we apply two non-parametric tests in \texttt{scipy.stats}: (i)~\texttt{mannwhitneyu} and (ii)~the paired signed-rank test (\texttt{wilcoxon}) on daily differences $\Delta_t = C_{\text{urban}}(t) - C_{\text{suburban}}(t)$ with directional alternatives from H1--H2 (\texttt{"greater"} for $\text{PM}_{2.5}$ and $\text{NO}_2$, \texttt{"less"} for $\text{O}_3$, \texttt{"two-sided"} for $\text{O}_x$). To account for synoptic autocorrelation in $\Delta_t$, we compute $95\%$ confidence intervals via a vectorised moving-block bootstrap ($B = 5{,}000$ resamples of $L = 7$-day contiguous blocks, seeded via \texttt{numpy.random.\allowbreak default\_rng} with seed \texttt{20130301}).
+
+\paragraph{Seasonal Curve Fitting and Correlations.}
+We model the seasonal cycle and linear trend of $\text{PM}_{2.5}$ and $\text{O}_3$ as
+\begin{equation}
+  C(t) = c_0 + b\,t + A \sin\!\left(\frac{2\pi t}{P} + \phi\right),
+  \label{eq:seasonal}
+\end{equation}
+where $t$ is days since $1\;\text{March 2013}$ and $P = 365.25\;\text{d}$. An initial guess from linear least squares (\texttt{numpy.linalg.lstsq}) is passed to \texttt{scipy.optimize.curve\_fit}, yielding best-fit parameters $(c_0, b, A, \phi)$ and $\pm 1\sigma$ uncertainties $\sigma_i = \sqrt{\Sigma_{ii}}$ from the covariance matrix, plus the annual peak date ($2\pi t_{\text{peak}}/P + \phi = \pi/2$). Fits are performed on both daily ($R^2_{\text{d}}$) and monthly ($R^2_{\text{m}}$) group means. Finally, we compute \texttt{scipy.stats.spearmanr} between daily $\text{PM}_{2.5}$, $\text{O}_3$, $\text{NO}_2$ and \texttt{TEMP}, \texttt{WSPM}, \texttt{DEWP}, \texttt{PRES}, \texttt{RAIN} across \texttt{ALL}, \texttt{DJF}, and \texttt{JJA}, applying a Bonferroni threshold $\alpha_{\text{Bonf}} = 0.05 / 90 = 5.56 \times 10^{-4}$.
 
 \section{Results}
 \label{sec:results}
