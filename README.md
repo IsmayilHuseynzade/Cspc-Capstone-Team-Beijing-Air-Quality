@@ -1,7 +1,7 @@
 # Urban vs. Suburban PM2.5 and O3 in Beijing (2013–2017)
 
 **Course:** Computer Science for Physics and Chemistry — UFAZ Capstone Project
-**Repository:** <https://github.com/IsmayilHuseynzade/Cspc-Capstone-Team-Beijing>
+**Repository:** <https://github.com/IsmayilHuseynzade/Cspc-Capstone-Team-Beijing-Air-Quality>
 
 ## Overview
 

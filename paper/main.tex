@@ -168,6 +168,16 @@ The winter correlations (Figure~\ref{fig:correlations}) explain why Eq.~(\ref{eq
 
 \paragraph{Limitations.}
 First, daily pollutant series are non-normal (Table~\ref{tab:normality}) and autocorrelated; we addressed both via rank tests and a 7-day moving-block bootstrap, though explicit autoregressive or spectral models could further resolve 4--7~day synoptic cycles. Second, sensor dropouts reach $6.01\%$ for $\text{O}_3$ at Wanliu and $4.92\%$ for $\text{CO}$. Third, the dataset lacks boundary-layer height, solar actinic flux, and VOC measurements needed for full chemical closure.
+\section{Reproducibility}
+\label{sec:repro}
+\textbf{Repository:} \url{https://github.com/IsmayilHuseynzade/Cspc-Capstone-Team-Beijing}
+
+The repository contains the 12 raw PRSA CSV files in \texttt{data/}, the Python modules in \texttt{src/}, 15 unit tests in \texttt{tests/}, the pinned \texttt{environment.yml}, the \texttt{Snakefile}, all generated outputs in \texttt{results/}, and this manuscript. Reproduce all results with:
+\begin{verbatim}
+conda env create -f environment.yml
+conda activate cspc-beijing-aq
+pytest -v && snakemake --cores 1
+\end{verbatim}
 
 \section{Conclusion}
 \label{sec:conclusion}
@@ -256,6 +266,12 @@ SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python.
 Charles R. Harris et al. 2020.
 Array Programming with NumPy.
 \textit{Nature} 585 (2020), 357--362.
+
+\bibitem{snakemake}
+Felix M\"{o}lder et al. 2021.
+Sustainable Data Analysis with Snakemake.
+\textit{F1000Research} 10 (2021), 33.
+
 
 \bibitem{snakemake}
 Felix M\"{o}lder et al. 2021.
