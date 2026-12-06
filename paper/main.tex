@@ -36,6 +36,11 @@ Each record has 18 columns: index (\texttt{No}), timestamp (\texttt{year}, \text
 
 Our cleaning script (\texttt{src/clean\_data.py}) applies four rules: (1)~\texttt{NA} tokens become \texttt{NaN} and non-physical negative pollutant, \texttt{RAIN}, or \texttt{WSPM} values are screened ($0$ found); (2)~pollutants are never imputed, while interior meteorological gaps $\le 3\;\text{h}$ are linearly interpolated in time (1,546 values filled); (3)~to avoid diurnal autocorrelation inflating test significance, hourly data are aggregated to calendar-day station means ($\text{RAIN}$ summed to $\text{mm}\,\text{d}^{-1}$) when $\ge 18/24$ hours are valid, and daily group means ($1{,}461\;\text{days}$) require $\ge 50\%$ of stations in the group; and (4)~to separate $\text{NO}$ titration from photochemical oxidant production~\cite{clapp2001}, daily $\text{O}_3$ and $\text{NO}_2$ are converted to ppb at $25\,^\circ\text{C}$, $1013.25\;\text{hPa}$ ($1\;\text{ppb} = M / 24.45\;\mu\text{g}\,\text{m}^{-3}$, $M_{\text{O}_3} = 48.00$, $M_{\text{NO}_2} = 46.01\;\text{g}\,\text{mol}^{-1}$) to form total oxidant $\text{O}_x = [\text{O}_3]_{\text{ppb}} + [\text{NO}_2]_{\text{ppb}}$.
 
+
+\section{Related Work}
+\label{sec:related}
+Zhang et al.~\cite{zhang2017} introduced the 12-station PRSA dataset to show how meteorological variability confounds air-quality assessments in Beijing. Subsequent analyses confirmed that China's 2013 \emph{Clean Air Action Plan} substantially reduced regional $\text{SO}_2$, primary $\text{PM}_{2.5}$, and $\text{NO}_x$ emissions between 2013 and 2017~\cite{zheng2018}, yet winter haze episodes remained governed by weak southerly winds, shallow inversions, and high humidity that promote heterogeneous sulfate and nitrate formation~\cite{seinfeld2016,zheng2018}. Meanwhile, surface $\text{O}_3$ increased across eastern China during 2013--2017~\cite{li2019}: in $\text{NO}_x$-saturated urban cores, $\text{NO}_x$ reductions weaken $\text{NO}$ titration~\cite{clapp2001}, while lower $\text{PM}_{2.5}$ reduces hydroperoxy ($\text{HO}_2$) radical uptake on aerosol surfaces, accelerating daytime $\text{O}_3$ production~\cite{li2019}. We extend these insights by combining non-parametric testing, block-bootstrap resampling, non-linear sinusoidal fitting, and rank correlations in a fully automated pipeline across all 12 PRSA stations.
+
 \section{Methods}
 \label{sec:methods}
 All analyses use Python~3.11.9, NumPy~1.26.4~\cite{numpy}, SciPy~1.13.1~\cite{scipy}, pandas~2.2.2, and Matplotlib~3.8.4, with exact versions pinned in \texttt{environment.yml} and automated via Snakemake~8.16.0~\cite{snakemake}.
@@ -139,11 +144,50 @@ Figure~\ref{fig:correlations} shows Spearman correlations ($\rho$) across all se
 
 \begin{thebibliography}{9}
 
+\section{Discussion}
+\label{sec:discussion}
+\paragraph{Opposite spatial gradients and $\text{NO}$ titration.}
+While daily $\text{PM}_{2.5}$ is $+12.4\;\mu\text{g}\,\text{m}^{-3}$ ($+17.4\%$) higher in Beijing's urban core, daily $\text{O}_3$ is $-5.2\;\mu\text{g}\,\text{m}^{-3}$ ($-8.5\%$) lower (Table~\ref{tab:comparison}). Examining $\text{NO}_2$ and $\text{O}_x = \text{O}_3 + \text{NO}_2$ explains this contrast: heavy urban traffic elevates $\text{NO}_2$ by $+20.5\;\mu\text{g}\,\text{m}^{-3}$ ($+55.7\%$), and fresh $\text{NO}$ emissions titrate $\text{O}_3$ into $\text{NO}_2$ ($\text{NO} + \text{O}_3 \rightarrow \text{NO}_2 + \text{O}_2$), conserving total odd oxygen~\cite{clapp2001}. Because urban $\text{O}_x$ exceeds suburban $\text{O}_x$ by $+8.3\;\text{ppb}$ ($+16.4\%$), the urban $\text{O}_3$ deficit reflects local $\text{NO}$ titration rather than lower photochemical oxidant loading. In summer ($\text{JJA}$), intense solar radiation and rapid VOC-peroxy radical cycling~\cite{seinfeld2016} offset titration, narrowing the urban--suburban $\text{O}_3$ difference to $-2.0\;\mu\text{g}\,\text{m}^{-3}$ ($p_{\text{MWU}} = 0.327$).
+
+\paragraph{Synoptic haze vs.\ seasonal periodicity and 2013--2017 trends.}
+The winter correlations (Figure~\ref{fig:correlations}) explain why Eq.~(\ref{eq:seasonal}) captures $61\%$ of daily ($93\%$ of monthly) $\text{O}_3$ variance but only $5\%$ of daily ($34\%$ of monthly) $\text{PM}_{2.5}$ variance: winter $\text{PM}_{2.5}$ alternates on 4--7~day synoptic timescales between stagnant, humid southerly flow ($\rho = +0.76$ with \texttt{DEWP}, promoting aqueous secondary aerosol formation) and clean north-westerly cold fronts ($\rho = -0.73$ with \texttt{WSPM}, sweeping out $\text{PM}_{2.5}$ and $\text{NO}_x$ while mixing down background $\text{O}_3$, hence $\rho = +0.84$ between winter $\text{O}_3$ and \texttt{WSPM}). Over 2013--2017, clean-air controls reduced $\text{PM}_{2.5}$ by $-3.4$ to $-3.7\;\mu\text{g}\,\text{m}^{-3}\,\text{yr}^{-1}$, but urban $\text{O}_3$ rose by $+3.5 \pm 0.5\;\mu\text{g}\,\text{m}^{-3}\,\text{yr}^{-1}$, narrowing the urban--suburban $\text{O}_3$ gap as reduced $\text{NO}_x$ titration and lower aerosol radical scavenging enhanced urban $\text{O}_3$ production~\cite{li2019}.
+
+\paragraph{Limitations.}
+First, daily pollutant series are non-normal (Table~\ref{tab:normality}) and autocorrelated; we addressed both via rank tests and a 7-day moving-block bootstrap, though explicit autoregressive or spectral models could further resolve 4--7~day synoptic cycles. Second, sensor dropouts reach $6.01\%$ for $\text{O}_3$ at Wanliu and $4.92\%$ for $\text{CO}$. Third, the dataset lacks boundary-layer height, solar actinic flux, and VOC measurements needed for full chemical closure.
+
+
+
 \bibitem{dataset}
 Song Xi Chen. 2017.
 \textit{Beijing Multi-Site Air-Quality Data Set}.
 UCI Machine Learning Repository.
 \url{https://archive.ics.uci.edu/dataset/501/beijing+multi+site+air+quality+data}
+
+\bibitem{zhang2017}
+Shuyi Zhang, Bin Guo, Anlan Dong, Jing He, Ziping Xu, and Song Xi Chen. 2017.
+Cautionary Tales on Air-Quality Improvement in Beijing.
+\textit{Proc. R. Soc. A} 473, 2205 (2017), 20170457.
+
+\bibitem{zheng2018}
+Bo Zheng et al. 2018.
+Trends in China's Anthropogenic Emissions Since 2010 as the Consequence of Clean Air Actions.
+\textit{Atmos. Chem. Phys.} 18, 19 (2018), 14095--14111.
+
+\bibitem{seinfeld2016}
+John H. Seinfeld and Spyros N. Pandis. 2016.
+\textit{Atmospheric Chemistry and Physics} (3rd ed.).
+John Wiley \& Sons, Hoboken, NJ.
+
+\bibitem{clapp2001}
+L. J. Clapp and M. E. Jenkin. 2001.
+Analysis of the Relationship Between Ambient Levels of O$_3$, NO$_2$ and NO as a Function of NO$_x$ in the UK.
+\textit{Atmos. Environ.} 35, 36 (2001), 6391--6405.
+
+\bibitem{li2019}
+Ke Li, Daniel J. Jacob, Hong Liao, Lu Shen, Qiang Zhang, and Kelvin H. Bates. 2019.
+Anthropogenic Drivers of 2013--2017 Trends in Summer Surface Ozone in China.
+\textit{Proc. Natl. Acad. Sci. U.S.A.} 116, 2 (2019), 422--427.
+
 
 \bibitem{scipy}
 Pauli Virtanen et al. 2020.
